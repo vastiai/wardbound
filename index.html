@@ -302,7 +302,13 @@ function newRun(mode) {
   else run.hero.hp = hstats(run.hero).hp;
   run.mp = genMap(run);
   if (run.act.length) { checkpoint(); G.scr = 'map'; G.ui = { i: 0 }; }
-  else { const els = shuffle(ELK).slice(0, 3); G.ui = { i: 0, picks: els.map(el => makeCreature(1, { el })), page: 0 }; G.scr = 'intro'; }
+  else {
+    // One starter is always a healer, so a party heal is available from the first step.
+    const hEl = pick(['verdant', 'tide']), hId = hEl === 'verdant' ? 'regrowth' : 'mendingrain', healer = makeCreature(1, { el: hEl });
+    healer.learn = healer.learn.filter(id => id !== hId); healer.learn.splice(2, 0, hId); healer.eq = [0, 2];
+    const others = shuffle(ELK.filter(e => e !== hEl)).slice(0, 2).map(el => makeCreature(1, { el }));
+    G.ui = { i: 0, picks: shuffle([healer].concat(others)), page: 0 }; G.scr = 'intro';
+  }
 }
 function checkpoint(keepMercy) { if (!keepMercy) G.run.mercy = 0; G.cp = JSON.stringify(G.run); save(); }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ meta: G.meta, run: G.run, cp: G.cp })); } catch (e) { /* storage may be unavailable */ } }
@@ -673,7 +679,7 @@ SCR.starter = {
     title('Choose who walks with you');
     G.ui.picks.forEach((c, i) => { const x = 110 + i * 190, s = i === G.ui.i; box(x - 85, 80, 170, 250, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.1 : 0); drawCreature(c, x, 170, s ? 105 : 85, G.t); txt(c.name, x, 262, 19, creColor(c), 'center', true); txt(EL[c.el].n, x, 288, 16, elc(c.el), 'center'); txt(SP[c.sp].n, x, 310, 16, SP[c.sp].c, 'center'); });
     const c = G.ui.picks[G.ui.i]; txt(`${AR[c.ar].n}  -  ${TR[c.tr].n}: ${TR[c.tr].d}`, 300, 362, 17, C.txt, 'center');
-    known(c).slice(0, 2).forEach((id, i) => { const a = AB[id], y = 410 + i * 62; drawIcon(a, 60, y, 40, alColor(a.al, c)); txt(a.n, 92, y - 12, 18, alColor(a.al, c), 'left', true); wrap(a.d, 92, y + 10, 470, 16, C.dim, 19); });
+    known(c).forEach((id, i) => { const a = AB[id], y = 398 + i * 56; drawIcon(a, 60, y, 40, alColor(a.al, c)); txt(a.n + (a.heal ? '  (heals)' : '') + (c.eq.indexOf(i) >= 0 ? '' : '  - not equipped'), 92, y - 12, 18, alColor(a.al, c), 'left', true); wrap(a.d, 92, y + 10, 470, 16, C.dim, 19); });
     hint('Left/Right choose    Pinch (Enter) bind');
   },
   key(k) { if (k === 'L') G.ui.i = (G.ui.i + 2) % 3; if (k === 'R') G.ui.i = (G.ui.i + 1) % 3; if (k === 'E') { G.run.act = [G.ui.picks[G.ui.i]]; checkpoint(); G.ui = { i: 0, toast: 'Choose a path. Down opens your party.' }; G.scr = 'map'; } }
