@@ -827,7 +827,8 @@ function rollEvent(sel) {
 
 /* ====================== rendering ====================== */
 let ctx = null;
-function txt(s, x, y, size = 18, col = C.txt, align = 'left', bold = false) { ctx.font = `${bold ? '700 ' : ''}${size}px sans-serif`; ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); }
+let ink = null; // while a screen draws, the vertical extent of everything it puts down
+function txt(s, x, y, size = 18, col = C.txt, align = 'left', bold = false) { if (ink) ink.push([y - size * 0.75, y + size * 0.75]); ctx.font = `${bold ? '700 ' : ''}${size}px sans-serif`; ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); }
 function wrap(s, x, y, maxw, size = 18, col = C.txt, lh, align = 'left') {
   lh = lh || Math.round(size * 1.35); ctx.font = `${size}px sans-serif`;
   const words = String(s).split(' '); let line = '';
@@ -835,7 +836,7 @@ function wrap(s, x, y, maxw, size = 18, col = C.txt, lh, align = 'left') {
   if (line) { txt(line, x, y, size, col, align); y += lh; }
   return y;
 }
-function box(x, y, w, h, col, lw = 2, fillA = 0) { ctx.lineWidth = lw; ctx.strokeStyle = col; if (fillA) { ctx.globalAlpha = fillA; ctx.fillStyle = col; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; } ctx.strokeRect(x + 0.5, y + 0.5, w, h); }
+function box(x, y, w, h, col, lw = 2, fillA = 0) { if (ink) ink.push([y, y + h]); ctx.lineWidth = lw; ctx.strokeStyle = col; if (fillA) { ctx.globalAlpha = fillA; ctx.fillStyle = col; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; } ctx.strokeRect(x + 0.5, y + 0.5, w, h); }
 function bar(x, y, w, h, f, col) { ctx.fillStyle = '#20303a'; ctx.fillRect(x, y, w, h); ctx.fillStyle = col; ctx.fillRect(x, y, Math.max(0, w * clamp(f, 0, 1)), h); }
 function P(fn, fill, stroke, a = 0.3) { ctx.beginPath(); fn(); if (fill) { ctx.globalAlpha = a; ctx.fillStyle = fill; ctx.fill(); ctx.globalAlpha = 1; } if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); } }
 const ell = (x, y, rx, ry) => ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
@@ -856,6 +857,7 @@ function drawSprite(img, x, y, k, bob, faceLeft, aura) {
   const s = 124 * k; ctx.scale(faceLeft ? -1 : 1, 1); ctx.drawImage(img, -s / 2, -s / 2 - 8 * k + bob, s, s); ctx.restore();
 }
 function drawCreature(c, x, y, size, t, o = {}) {
+  if (ink) ink.push([y - size * 0.55, y + size * 0.55]);
   if (artImg.cre && (!c.ks || artImg[c.ks] || artImg.hero)) {
     const dd = AR[c.ar].d, kk = size / 100 * c.g.sc * (c.gloam ? 1.3 : c.boss ? 1.45 : c.keeper ? 1.12 : 1), c1 = o.flash ? '#ffffff' : creColor(c), c2 = o.flash ? '#ffffff' : secColor(c);
     const img = c.ks ? (artImg[c.ks] ? tinted(c.id + 'K' + c.el + (o.flash ? 'F' : ''), c.ks, c.ki, c1, c2) : tinted(c.id + 'K' + (o.flash ? 'F' : ''), 'hero', 1, c1, c2)) : tinted(c.id + (o.flash ? 'F' : ''), 'cre', ARK.indexOf(c.ar), c1, c2);
@@ -896,6 +898,7 @@ function drawCreature(c, x, y, size, t, o = {}) {
   ctx.restore();
 }
 function drawHero(x, y, size, t, o = {}) {
+  if (ink) ink.push([y - size * 0.55, y + size * 0.55]);
   const h = G.run.hero, k = size / 100, col = o.flash ? '#ffffff' : '#e8f6ff', trim = h.armor ? elc(h.armor.el) : C.hi;
   if (artImg.hero) { drawSprite(tinted('H' + (o.flash ? 'F' : trim), 'hero', 0, col, o.flash ? col : trim), x, y, k * 1.08, Math.sin(t / 420) * 2 * k, false, C.hi); return; }
   ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -968,6 +971,7 @@ function tapKey(k) { key(k); }
    Every dialogue and story screen has a line-art setting behind its text (a hearth for a rest, a stall for the shop,
    a different picture for each story page). When the setting changes it is shown alone and bright for a moment, then
    dims as the words come up. Black stays black, so on the glasses the scene floats in the air like everything else. */
+const SCENE_TOP = 300, SCENE_BOT = 568, SCENE_MIN = 0.33, SCENE_FIXED = { keepgate: 1 };
 const SCENE_REST = 0.34, SCENE_SHOW = 380, SCENE_FADE = 420, GY = 505;
 let sA = 1;
 const sh = i => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
@@ -975,7 +979,7 @@ function sL(pts, col, w = 2, k = 1, close) { ctx.globalAlpha = sA * k; ctx.strok
 function sF(pts, col, k = 0.22) { ctx.globalAlpha = sA * k; ctx.fillStyle = col; ctx.beginPath(); for (let i = 0; i < pts.length; i += 2) { if (i) ctx.lineTo(pts[i], pts[i + 1]); else ctx.moveTo(pts[i], pts[i + 1]); } ctx.closePath(); ctx.fill(); }
 function sC(x, y, r, col, k = 1, fk = 0, ry) { ctx.beginPath(); ctx.ellipse(x, y, r, ry || r, 0, 0, Math.PI * 2); if (fk) { ctx.globalAlpha = sA * fk; ctx.fillStyle = col; ctx.fill(); } if (k) { ctx.globalAlpha = sA * k; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke(); } }
 const S = {
-  stars(t, n = 26, ymax = 380) { for (let i = 0; i < n; i++) sC(20 + sh(i) * 560, 70 + sh(i + 50) * (ymax - 70), 1.3, '#cfe3ee', 0, 0.35 + 0.35 * Math.sin(t / 700 + i * 2.1)); },
+  stars(t, n = 26) { n = Math.ceil(n * 0.6); for (let i = 0; i < n; i++) sC(20 + sh(i) * 560, SCENE_TOP + 6 + sh(i + 50) * 130, 1.3, '#cfe3ee', 0, 0.35 + 0.35 * Math.sin(t / 700 + i * 2.1)); },
   moon(x, y) { sC(x, y, 24, '#cfe3ee', 0.9, 0.12); ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(x + 9, y - 5, 20, 0, Math.PI * 2); ctx.fill(); },
   sun(x, y, r, t, col = C.gold) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 600, y); ctx.clip(); sC(x, y, r, col, 1, 0.25); for (let i = 0; i < 9; i++) { const a = Math.PI + (i + 0.5) * Math.PI / 9 + Math.sin(t / 2600) * 0.05, r1 = r + 10, r2 = r + 24 + (i % 2) * 12; sL([x + Math.cos(a) * r1, y + Math.sin(a) * r1, x + Math.cos(a) * r2, y + Math.sin(a) * r2], col, 2, 0.8); } ctx.restore(); },
   hills(y, col = '#3d6273', v = 0) { const p = [0, y]; for (let i = 0; i <= 8; i++) p.push(i * 75, y - 12 - sh(i + v * 9) * 46); p.push(600, y); sL(p, col, 2, 0.9); },
@@ -1026,7 +1030,7 @@ const SCN = {
   victory(t) { S.sun(300, GY - 14, 30, t); S.hills(GY - 14, '#3d6273', 5); S.ground(); S.grass(t); S.motes(t, 14, i => ELC()[i % 5], 60, 540, 350, GY, 3200); sL([110, GY, 110, GY - 96], C.dim, 3); const w = Math.sin(t / 400) * 6; sF([110, GY - 96, 160, GY - 88 + w, 110, GY - 66], C.hi, 0.3); sL([110, GY - 96, 160, GY - 88 + w, 110, GY - 66], C.hi, 2); },
   shard(t) { S.stars(t, 16, 340); S.ground(); S.arch(300, GY, 90, 70, '#36505e'); S.crystal(300, GY - 84, 1, t); sL([230, GY, 250, GY - 10, 350, GY - 10, 370, GY], C.dim, 2); },
   gloammem(t) { S.stars(t, 12, 330); S.ground(); S.gloam(300, GY, 0.95, t); S.crystal(300, GY - 190, 0.5, t, ELC()[Math.floor(t / 1900) % 5]); S.motes(t, 12, i => ELC()[i % 5], 150, 450, 330, GY - 120, 3400); },
-  keepgate(t) { S.arch(300, 300, 122, 92, C.gold, 0.55); for (let i = 0; i < 4; i++) sL([150 - i * 22, 300 + i * 14, 450 + i * 22, 300 + i * 14], '#36505e', 2, 0.9); const fl = x => { sL([x, 300, x, 210], C.dim, 3); const h = 22 + Math.sin(t / 110 + x) * 5; sF([x - 8, 208, x, 208 - h, x + 8, 208], C.gold, 0.5); sL([x - 8, 208, x, 208 - h, x + 8, 208], C.bad, 2, 1, true); }; fl(100); fl(500); },
+  keepgate(t) { S.arch(300, 300, 122, 92, C.gold, 0.55); sL([150, 300, 450, 300], '#36505e', 2, 0.9); sL([128, 310, 472, 310], '#36505e', 2, 0.9); const fl = x => { sL([x, 300, x, 210], C.dim, 3); const h = 22 + Math.sin(t / 110 + x) * 5; sF([x - 8, 208, x, 208 - h, x + 8, 208], C.gold, 0.5); sL([x - 8, 208, x, 208 - h, x + 8, 208], C.bad, 2, 1, true); }; fl(100); fl(500); },
   fallen(t) { S.stars(t, 26, 380); S.moon(470, 400); S.ground(); S.grass(t, C.dim, 18); sL([300, GY, 292, GY - 96], C.dim, 3); sC(292, GY - 102, 6, C.gold, 0.7, 0.12 + 0.1 * Math.sin(t / 900)); sC(300, GY + 2, 40, C.dim, 0.7, 0, 8); S.motes(t, 6, C.bad, 270, 330, GY - 70, GY, 3600); for (let i = 0; i < 3; i++) { sC(170 + i * 30, GY - 8, 10, ELC()[i], 0.7, 0.1, 7); } },
   maelis(t) { S.stars(t, 14, 340); S.ground(); S.arch(300, GY, 80, 96, C.gold); S.figure(300, GY, 1.15, C.gold, 1); S.well(300, GY - 150, 0.7, C.hi, t); S.hound(190, GY, 1.2, elc('stone')); },
   well(t) { S.stars(t, 14, 340); S.ground(); S.well(300, GY - 6, 2.2, C.hi, t); S.figure(180, GY, 1, C.good); sL([196, GY - 44, 232, GY - 50], C.good, 2.5); S.figure(440, GY, 1.05, C.hi, 1); },
@@ -1050,9 +1054,28 @@ function sceneKey() {
   if (s === 'ending') return (u.tru ? ['gloamstops', 'rollcall', 'hillside', 'wardlit', 'gloamhill'] : u.gl ? ['keepgate', 'gloamhill', 'gate', 'colors', 'colors'] : ['maelis', 'well', 'rollcall', 'wardlit'])[u.page] || 'wardlit';
   return null;
 }
-let scn = { k: null, t0: 0 };
-function sceneReveal() { const k = sceneKey(); if (k !== scn.k) scn = { k, t0: G.t }; if (!k) return -1; return clamp((G.t - scn.t0 - SCENE_SHOW) / SCENE_FADE, 0, 1); }
-function drawScene(a) { if (!scn.k || !SCN[scn.k] || a <= 0) return; ctx.save(); sA = a; SCN[scn.k](G.t); ctx.restore(); ctx.globalAlpha = 1; sA = 1; }
+let scn = { k: null, t0: 0, band: null };
+function sceneReveal() { const k = sceneKey(); if (k !== scn.k) scn = { k, t0: G.t, band: null }; if (!k) return -1; return clamp((G.t - scn.t0 - SCENE_SHOW) / SCENE_FADE, 0, 1); }
+/* The tallest stretch of the screen that the text, boxes and creature art leave empty. */
+function freeBand(list) {
+  const lo = 62, hi = 572, iv = list.map(a => [Math.max(lo, a[0] - 8), Math.min(hi, a[1] + 8)]).filter(a => a[1] > a[0]).sort((a, b) => a[0] - b[0]);
+  let best = [lo, lo], cur = lo;
+  iv.forEach(a => { if (a[0] - cur > best[1] - best[0]) best = [cur, a[0]]; cur = Math.max(cur, a[1]); });
+  if (hi - cur > best[1] - best[0]) best = [cur, hi];
+  return best;
+}
+/* Draw the scene shrunk into the free band, so it does not sit under the words. If there is no room for it at a
+   readable size it is left out once the text is up, and only appears during the opening moment. */
+function drawScene(a, alone) {
+  if (!scn.k || !SCN[scn.k] || a <= 0) return;
+  ctx.save(); sA = a;
+  if (!SCENE_FIXED[scn.k]) {
+    const b = scn.band, h = b ? b[1] - b[0] : 0, s = Math.min(1, h / (SCENE_BOT - SCENE_TOP));
+    if (s >= SCENE_MIN) { ctx.beginPath(); ctx.rect(0, b[0], 600, h); ctx.clip(); ctx.translate(300 * (1 - s), b[1] - SCENE_BOT * s - (h - (SCENE_BOT - SCENE_TOP) * s) / 2); ctx.scale(s, s); }
+    else if (!alone) { ctx.restore(); sA = 1; return; }
+  }
+  SCN[scn.k](G.t); ctx.restore(); ctx.globalAlpha = 1; sA = 1;
+}
 function pickRow(i) { return () => { if (G.ui.i === i) key('E'); else G.ui.i = i; }; }
 const SCR = {};
 SCR.title = {
@@ -1381,10 +1404,11 @@ function update(dt) {
 }
 function draw() {
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; hots = [];
-  const f = sceneReveal(); // -1: no scene; 0: scene shown alone; 1: settled behind the text
-  if (f >= 0) drawScene(SCENE_REST);
-  SCR[G.scr].draw();
-  if (f >= 0 && f < 1) { ctx.globalAlpha = 1 - f; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; drawScene(SCENE_REST + (1 - SCENE_REST) * (1 - f)); }
+  const f = sceneReveal(); // -1: no scene; 0: scene shown alone; 1: settled beside the text
+  if (f >= 0 && scn.band) drawScene(SCENE_REST);   // fitted using what this screen drew last frame
+  ink = []; SCR[G.scr].draw(); const drawn = ink; ink = null;
+  if (f >= 0) scn.band = freeBand(drawn);
+  if (f >= 0 && f < 1) { ctx.globalAlpha = 1 - f; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; drawScene(SCENE_REST + (1 - SCENE_REST) * (1 - f), true); }
 }
 function key(k) { SCR[G.scr].key(k); dirty = true; }
 const KEYMAP = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', Enter: 'E', ' ': 'E', Escape: 'B', Backspace: 'B', w: 'U', s: 'D', a: 'L', d: 'R' };
@@ -1406,7 +1430,7 @@ function boot(canvas) {
   const frame = now => { const dt = Math.min(100, now - last); last = now; acc += dt; update(dt); if (acc >= 33) { acc = 0; draw(); } requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
 }
-if (typeof module !== 'undefined') module.exports = { SCN, drawSceneRaw: (k, t, a) => { sA = a; ctx.save(); SCN[k](t); ctx.restore(); ctx.globalAlpha = 1; sA = 1; }, TRIALS, AB, EL, SP, FINALS, GLOAM, slots, save, load, genMap, enterNode, cstats, G, SCR, update, draw, key, boot, newRun, setCtx: c => { ctx = c; }, seed: s => { _s = s >>> 0; }, party, maxhp, nextNodes, known, alive };
+if (typeof module !== 'undefined') module.exports = { scnBand: () => scn.band, SCN, drawSceneRaw: (k, t, a) => { sA = a; ctx.save(); SCN[k](t); ctx.restore(); ctx.globalAlpha = 1; sA = 1; }, TRIALS, AB, EL, SP, FINALS, GLOAM, slots, save, load, genMap, enterNode, cstats, G, SCR, update, draw, key, boot, newRun, setCtx: c => { ctx = c; }, seed: s => { _s = s >>> 0; }, party, maxhp, nextNodes, known, alive };
 
 boot(document.getElementById('c'));
 document.getElementById('c').focus();
