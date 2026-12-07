@@ -153,6 +153,8 @@ const MEMORY = [
   'The Covenant has a price, and the shard finally names it. A Warden renews it by giving the Wells a memory of someone they love, whole, forever. Maelis was asked for hers of you.',
   'She refused. That is why the Wardstone went dark. She stayed at the end of the Road as its last Keeper so no apprentice of hers would ever be asked the same thing.',
   'Tam learned it before you did. He is going to the end to pay the Tithe himself, with his memory of his older sibling, so that you never have to choose. You have very little road left to catch him.',
+  'In this shard the Wardstone of Hollowmere is being raised, nine generations ago, by people who look like your neighbours. They are not carving a ward into it. They are carving names: every creature the village had sworn. It was a roll call. It went dark when the last Warden stopped reading it aloud.',
+  'Tam again, closer now. He has stopped at a hearth you will reach tomorrow and scratched something in the ash with a stick: your name, spelled the way he spelled it when he was six. He is practising. He means to remember you for as long as he can before he gives you away.',
   'The Gloam is not an invasion. It is what creatures become when nobody remembers the oath that was made to them. Every one you bind is one the Gloam does not get.',
   'At the last gate Maelis is waiting, and she is not your enemy. She asks only what you ran from that night: will you stand your watch? The Road begins again, and this time it measures itself against you.'
 ];
@@ -200,10 +202,10 @@ function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 const uid = () => Math.floor(rnd() * 1e9).toString(36);
 const ELK = Object.keys(EL), SPK = Object.keys(SP), ARK = Object.keys(AR);
 AB.strike = { n: 'Strike', al: 'none', pow: 1, cd: 0, tg: 'e', d: 'The Warden\'s own blow. Unaligned: never strong, never weak.' };
-const SAVE_KEY = 'wardbound_v3';
-const SLOT_LVL = 3, STABLE_MAX = 40, MARK_BONUS = 0.03, MARK_MAX = 8, TRIALS = 8, MAX_MOVES = 4;
+const SAVE_KEY = 'wardbound_v4';
+const SLOT_LVL = 3, STABLE_MAX = 40, MARK_BONUS = 0.03, MARK_MAX = 8, TRIALS = 10, MAX_MOVES = 4;
 /* Balance dials: foe level gained per trial, and extra foe HP/Attack per trial to offset relics and gear. */
-const LVL_PER_TRIAL = 8, POW_BASE = 0.88, POW_PER_TRIAL = 0.11, POW_PER_TRIAL_NGP = 0.08, TRIAL_ARCH = 3;
+const LVL_PER_TRIAL = 8, POW_BASE = 0.78, POW_PER_TRIAL = 0.11, POW_QUAD = 0.021, POW_PER_TRIAL_NGP = 0.08, TRIAL_ARCH = 3;
 
 const G = { scr: 'title', run: null, meta: { done: false, keepers: 0, walks: 0, best: 0, roster: [] }, b: null, ui: { i: 0 }, sp: null, ev: null, shop: null, t: 0 };
 
@@ -283,7 +285,7 @@ function makeFoes(run, l, type) {
     if (lead && type === 'boss') { o.boss = 1; d = 1; }
     o.ar = pick(run.arch || ARK);
     const c = makeCreature(Math.max(1, base + d), o);
-    c.off = Math.floor(l / 5) + d; c.pow = POW_BASE + (ng ? POW_PER_TRIAL_NGP : POW_PER_TRIAL) * (map - 1);
+    c.off = Math.floor(l / 5) + d; c.pow = POW_BASE + (ng ? POW_PER_TRIAL_NGP : POW_PER_TRIAL) * (map - 1) + POW_QUAD * (map - 1) * (map - 1);
     if (o.boss && map >= TRIALS) { c.name = 'Maelis'; c.title = 'Vor'; }
     foes.push(c);
   }
@@ -337,8 +339,50 @@ function newRun(mode) {
   const others = shuffle(ELK.filter(e => e !== hEl)).slice(0, 2).map(el => makeCreature(1, { el }));
   G.ui = { i: 0, picks: shuffle([healer].concat(others)), page: 0 }; G.scr = 'intro';
 }
-function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ meta: G.meta, run: G.run && G.run.act.length ? G.run : null })); } catch (e) { /* storage may be unavailable */ } }
-function load() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s) { G.meta = Object.assign(G.meta, s.meta || {}); G.run = s.run; } } catch (e) { /* ignore */ } }
+/* Saving. The whole position is stored, not just progress: which screen, which menu row, and a battle in mid-turn.
+   It is written whenever the app is hidden or switched away from, and shortly after every input. */
+function unitRef(ref) { const r = G.run; if (ref === r.hero) return { k: 'hero' }; const i = r.act.indexOf(ref); return i >= 0 ? { k: 'act', i } : { k: 'foe', i: G.b.node.foes.indexOf(ref) }; }
+function snapshot() {
+  const r = G.run; if (!r) return null;
+  if (G.scr === 'title' || (G.scr === 'codex' && G.ui.back === 'title') || G.scr === 'ending') return r.act.length ? { scr: 'map', ui: { i: 0 } } : null;
+  const ui = Object.assign({}, G.ui);
+  if (ui.dest) ui.dest = { l: ui.dest.l, i: ui.dest.i };
+  if (ui.c) { const i = r.act.indexOf(ui.c); ui.c = i >= 0 ? { k: 'act', i } : { k: 'stable', i: r.stable.indexOf(ui.c) }; }
+  let b = null;
+  if (G.b && G.scr === 'battle') { const B = G.b; b = Object.assign({}, B, { floats: [], node: null, units: B.units.map(u => Object.assign({}, u, { ref: unitRef(u.ref) })), cur: B.cur ? B.units.indexOf(B.cur) : -1, order: B.order.map(u => B.units.indexOf(u)) }); }
+  return { scr: G.scr, ui, sp: G.sp, ev: G.ev, shop: G.shop, b };
+}
+function restore(sn) {
+  const r = G.run, mp = r.mp, ui = sn.ui || { i: 0 };
+  if (ui.dest) { const d = ui.dest; ui.dest = { l: d.l, i: d.i, n: d.l >= mp.N ? mp.boss : mp.layers[d.l][d.i] }; if (!ui.dest.n) throw new Error('node'); }
+  if (ui.c) { ui.c = (ui.c.k === 'act' ? r.act : r.stable)[ui.c.i]; if (!ui.c) throw new Error('creature'); }
+  let B = null;
+  if (sn.b) {
+    const node = ui.dest.n; B = Object.assign({}, sn.b, { node, floats: [] });
+    B.units = sn.b.units.map(u => Object.assign({}, u, { ref: u.ref.k === 'hero' ? r.hero : u.ref.k === 'act' ? r.act[u.ref.i] : node.foes[u.ref.i] }));
+    if (B.units.some(u => !u.ref)) throw new Error('unit');
+    B.cur = sn.b.cur >= 0 ? B.units[sn.b.cur] : null; B.order = sn.b.order.map(i => B.units[i]);
+  }
+  if (!SCR[sn.scr] || (sn.scr === 'battle' && !B) || (sn.scr === 'spoils' && !sn.sp) || (sn.scr === 'event' && !sn.ev) || (sn.scr === 'shop' && !sn.shop)) throw new Error('screen');
+  G.ui = ui; G.sp = sn.sp; G.ev = sn.ev; G.shop = sn.shop; G.b = B; G.scr = sn.scr;
+}
+let dirty = false, sinceSave = 0;
+function save() { dirty = false; sinceSave = 0; try { localStorage.setItem(SAVE_KEY, JSON.stringify({ meta: G.meta, run: G.run, snap: snapshot() })); } catch (e) { /* storage may be unavailable */ } }
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (!s) return false;
+    G.meta = Object.assign(G.meta, s.meta || {}); G.run = s.run || null;
+    if (!G.run) return false;
+    if (s.snap) { try { restore(s.snap); return true; } catch (e) { /* fall through to the last safe position */ } }
+    if (G.run.act && G.run.act.length) {
+      // Could not rebuild the exact screen. A branch already chosen is still binding: its fight starts over rather than being skipped.
+      const r = G.run, pd = r.pend, mp = r.mp; G.ui = { i: 0, toast: 'Resumed at your last position on the Road.' }; G.scr = 'map';
+      if (pd) { const n = pd.l >= mp.N ? mp.boss : mp.layers[pd.l][pd.i]; G.ui.dest = { l: pd.l, i: pd.i, n }; if (n.foes) startBattle(n, { log: 'The fight resumes from the start.' }); else afterNode(); }
+      return true;
+    }
+    G.run = null; return false;
+  } catch (e) { G.run = null; return false; }
+}
 
 /* ---------- battle ---------- */
 const alive = u => !u.gone && u.ref.hp > 0;
@@ -518,6 +562,7 @@ function finishBattle() {
 function afterNode() {
   const run = G.run, mp = run.mp, sel = G.ui.dest;
   if (sel) { sel.n.done = true; mp.pos = { l: sel.l, i: sel.i }; }
+  run.pend = null;
   if (sel && sel.n.type === 'boss') {
     G.ui = { mem: MEMORY[Math.min(run.map - 1, MEMORY.length - 1)] }; G.meta.keepers = Math.max(G.meta.keepers, run.map);
     run.act.forEach(c => { c.marks = Math.min(MARK_MAX, (c.marks || 0) + 1); });
@@ -529,7 +574,11 @@ function afterNode() {
 
 /* ---------- node handlers ---------- */
 function enterNode(sel) {
-  const run = G.run, n = sel.n; G.ui.dest = sel;
+  const run = G.run, n = sel.n; G.ui.dest = sel; run.pend = { l: sel.l, i: sel.i };
+  enterNode2(sel); save();
+}
+function enterNode2(sel) {
+  const run = G.run, n = sel.n;
   if (n.type === 'battle' || n.type === 'elite' || n.type === 'boss') return startBattle(n);
   if (n.type === 'rest') { party().forEach(o => healFrac(o, 0.5)); G.ev = { title: 'Hearth', col: C.good, lines: ['A cold firepit, still ringed with a Warden\'s stones. You light it and rest.', 'The whole party recovers 50% HP.'], go: 'node' }; G.scr = 'event'; return; }
   if (n.type === 'shop') { G.shop = genShop(run); G.ui.i = 0; G.ui.msg = ''; G.scr = 'shop'; return; }
@@ -978,26 +1027,32 @@ SCR.ending = {
 /* ---------- loop / input ---------- */
 function update(dt) {
   G.t += dt;
+  if (dirty) { sinceSave += dt; if (sinceSave > 1200) save(); }
   if (G.scr === 'battle' && G.b) {
     const b = G.b;
     b.units.forEach(u => { if (u.lunge > 0) u.lunge -= dt; if (u.hit > 0) u.hit -= dt; });
     b.floats.forEach(f => f.t -= dt); b.floats = b.floats.filter(f => f.t > 0);
-    if (b.phase === 'anim') { b.timer -= dt; if (b.timer <= 0) nextTurn(); }
+    if (b.phase === 'anim') { b.timer -= dt; if (b.timer <= 0) { nextTurn(); dirty = true; } }
     else if (b.phase === 'end') { b.timer -= dt; if (b.timer <= 0) finishBattle(); }
   }
 }
 function draw() { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; SCR[G.scr].draw(); }
-function key(k) { SCR[G.scr].key(k); }
+function key(k) { SCR[G.scr].key(k); dirty = true; }
 const KEYMAP = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', Enter: 'E', ' ': 'E', Escape: 'B', Backspace: 'B', w: 'U', s: 'D', a: 'L', d: 'R' };
 function boot(canvas) {
-  ctx = canvas.getContext('2d'); load(); loadArt(); G.scr = 'title'; G.ui = { i: 0 };
+  ctx = canvas.getContext('2d'); loadArt();
+  if (!load()) { G.scr = 'title'; G.ui = { i: 0 }; }
+  // Switching apps, taking the glasses off or closing the page saves the exact position immediately.
+  const flush = () => { if (G.run || G.meta.walks) save(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+  if (typeof window !== 'undefined') { window.addEventListener('pagehide', flush); window.addEventListener('blur', flush); }
   document.addEventListener('keydown', e => { const k = KEYMAP[e.key]; if (!k) return; e.preventDefault(); key(k); });
   canvas.addEventListener('pointerdown', e => { const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; key(Math.abs(x - 0.5) < 0.17 && Math.abs(y - 0.5) < 0.17 ? 'E' : Math.abs(x - 0.5) > Math.abs(y - 0.5) ? (x < 0.5 ? 'L' : 'R') : (y < 0.5 ? 'U' : 'D')); });
   let last = performance.now(), acc = 0;
   const frame = now => { const dt = Math.min(100, now - last); last = now; acc += dt; update(dt); if (acc >= 33) { acc = 0; draw(); } requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
 }
-if (typeof module !== 'undefined') module.exports = { TRIALS, G, SCR, update, draw, key, boot, newRun, setCtx: c => { ctx = c; }, seed: s => { _s = s >>> 0; }, party, maxhp, nextNodes, known, alive };
+if (typeof module !== 'undefined') module.exports = { TRIALS, AB, EL, SP, slots, save, load, G, SCR, update, draw, key, boot, newRun, setCtx: c => { ctx = c; }, seed: s => { _s = s >>> 0; }, party, maxhp, nextNodes, known, alive };
 
 boot(document.getElementById('c'));
 document.getElementById('c').focus();
