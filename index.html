@@ -756,6 +756,12 @@ function drawRoad(t) {
   });
   ctx.globalAlpha = 1;
 }
+/* Tap / click targets. Each screen registers the rectangles it draws, so a tap acts on the thing under it
+   (the glasses use arrow keys and pinch; this is for phones, desktops and the simulator). */
+let hots = [];
+function hot(x, y, w, h, fn) { hots.push([x, y, w, h, fn]); }
+function tapKey(k) { key(k); }
+function pickRow(i) { return () => { if (G.ui.i === i) key('E'); else G.ui.i = i; }; }
 const SCR = {};
 SCR.title = {
   opts() { const o = []; if (G.run && G.run.act.length) o.push(['Continue', 'continue']); o.push([G.meta.walks ? 'Walk Again' : 'New Journey', 'normal']); if (G.meta.done) o.push(['New Game+', 'ngp']); o.push(['Codex', 'codex']); return o; },
@@ -763,7 +769,7 @@ SCR.title = {
     drawRoad(G.t);
     txt('WARDBOUND', 300, 46, 54, C.hi, 'center', true); txt('The Tithe Road', 300, 86, 20, C.gold, 'center');
     const o = this.opts(); G.ui.i = clamp(G.ui.i, 0, o.length - 1);
-    o.forEach((e, i) => { const y = 496 - (o.length - 1 - i) * 48, s = i === G.ui.i; ctx.fillStyle = '#000'; ctx.fillRect(190, y - 20, 220, 40); box(190, y - 20, 220, 40, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.18 : 0); txt(e[0], 300, y, 20, s ? C.txt : C.dim, 'center', s); });
+    o.forEach((e, i) => { const y = 496 - (o.length - 1 - i) * 48, s = i === G.ui.i; hot(190, y - 22, 220, 44, () => { G.ui.i = i; key('E'); }); ctx.fillStyle = '#000'; ctx.fillRect(190, y - 20, 220, 40); box(190, y - 20, 220, 40, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.18 : 0); txt(e[0], 300, y, 20, s ? C.txt : C.dim, 'center', s); });
     const m = o[G.ui.i][1];
     txt(m === 'ngp' ? 'The Second Walking: every foe matches your party.' : m === 'continue' ? `Walking ${G.run.walk || 1}: Trial ${G.run.map} of ${TRIALS}` : m === 'codex' ? 'Lore, alignments and every ability.' : '"A journey of a thousand miles begins with a single step"', 300, 540, 16, m === 'normal' ? C.gold : C.dim, 'center');
     if (G.meta.walks) txt(`Walkings ${G.meta.walks}   Sworn creatures ${(G.run && G.run.act.length ? G.run.act.length + G.run.stable.length : (G.meta.roster || []).length)}   Furthest Trial ${Math.max(G.meta.best || 0, G.run ? G.run.map : 0)}`, 300, 562, 14, C.dim, 'center');
@@ -772,10 +778,12 @@ SCR.title = {
   key(k) { const o = this.opts(); if (k === 'U') G.ui.i = (G.ui.i + o.length - 1) % o.length; if (k === 'D') G.ui.i = (G.ui.i + 1) % o.length; if (k === 'E') { const m = o[G.ui.i][1]; if (m === 'continue') { G.ui = { i: 0 }; G.scr = 'map'; } else if (m === 'codex') { G.ui = { page: 0, back: 'title' }; G.scr = 'codex'; } else newRun(m); } }
 };
 SCR.intro = {
+  tapAny: true,
   draw() { title('The Tithe Road', C.gold); wrap(INTRO[G.ui.page], 50, 110, 500, 21, C.txt, 31); txt(`${G.ui.page + 1} / ${INTRO.length}`, 300, 540, 16, C.dim, 'center'); hint('Pinch (Enter) continue'); },
   key(k) { if (k === 'E' || k === 'R') { G.ui.page++; if (G.ui.page >= INTRO.length) G.scr = 'starter'; } if (k === 'L' && G.ui.page > 0) G.ui.page--; }
 };
 SCR.walk = {
+  tapAny: true,
   draw() { const w = G.run.walk, e = WALKS[(w - 2) % WALKS.length]; title(`The ${ORD[Math.min(w, ORD.length) - 1]} Walking`, C.gold); txt(e[0], 300, 92, 20, C.hi, 'center', true); wrap(e[1], 50, 140, 500, 20, C.txt, 30); hint('Pinch (Enter) go to the gate'); },
   key(k) { if (k === 'E') { G.ui = { i: 0 }; G.scr = 'muster'; } }
 };
@@ -784,7 +792,7 @@ SCR.muster = {
     const run = G.run, ls = run.stable; title('Who walks with you?'); G.ui.i = clamp(G.ui.i, 0, ls.length - 1);
     txt(`Trial 1 holds: ${run.arch.map(a => AR[a].n + 's').join(' / ')}`, 300, 72, 16, C.gold, 'center');
     const first = clamp(G.ui.i - 3, 0, Math.max(0, ls.length - 6));
-    ls.slice(first, first + 6).forEach((c, j) => { const i = first + j, y = 122 + j * 62, s = i === G.ui.i; box(20, y - 27, 560, 56, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.1 : 0); drawCreature(c, 54, y - 2, 42, G.t, { flip: true }); txt(c.name, 90, y - 11, 18, creColor(c), 'left', true); txt(`${EL[c.el].n} ${AR[c.ar].n} / ${SP[c.sp].n}`, 90, y + 12, 15, C.dim, 'left'); txt(known(c).map(id => AB[id].n).join(', '), 566, y - 11, 14, C.txt, 'right'); txt(c.marks ? `Oath Marks ${c.marks}  (+${Math.round(c.marks * MARK_BONUS * 100)}%)` : TR[c.tr].n, 566, y + 12, 14, c.marks ? C.gold : C.dim, 'right'); });
+    ls.slice(first, first + 6).forEach((c, j) => { const i = first + j, y = 122 + j * 62, s = i === G.ui.i; hot(20, y - 27, 560, 56, pickRow(i)); box(20, y - 27, 560, 56, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.1 : 0); drawCreature(c, 54, y - 2, 42, G.t, { flip: true }); txt(c.name, 90, y - 11, 18, creColor(c), 'left', true); txt(`${EL[c.el].n} ${AR[c.ar].n} / ${SP[c.sp].n}`, 90, y + 12, 15, C.dim, 'left'); txt(known(c).map(id => AB[id].n).join(', '), 566, y - 11, 14, C.txt, 'right'); txt(c.marks ? `Oath Marks ${c.marks}  (+${Math.round(c.marks * MARK_BONUS * 100)}%)` : TR[c.tr].n, 566, y + 12, 14, c.marks ? C.gold : C.dim, 'right'); });
     txt(`${G.ui.i + 1} of ${ls.length} sworn creatures. All of them return at level 1.`, 300, 506, 15, C.dim, 'center');
     txt('The rest wait in your stable and can be swapped in from the party menu.', 300, 530, 15, C.dim, 'center');
     hint('Up/Down choose    Pinch (Enter) set out');
@@ -794,7 +802,7 @@ SCR.muster = {
 SCR.starter = {
   draw() {
     title('Choose who walks with you');
-    G.ui.picks.forEach((c, i) => { const x = 110 + i * 190, s = i === G.ui.i; box(x - 85, 80, 170, 250, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.1 : 0); drawCreature(c, x, 170, s ? 105 : 85, G.t); txt(c.name, x, 262, 19, creColor(c), 'center', true); txt(EL[c.el].n, x, 288, 16, elc(c.el), 'center'); txt(SP[c.sp].n, x, 310, 16, SP[c.sp].c, 'center'); });
+    G.ui.picks.forEach((c, i) => { const x = 110 + i * 190, s = i === G.ui.i; hot(x - 85, 80, 170, 250, pickRow(i)); box(x - 85, 80, 170, 250, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.1 : 0); drawCreature(c, x, 170, s ? 105 : 85, G.t); txt(c.name, x, 262, 19, creColor(c), 'center', true); txt(EL[c.el].n, x, 288, 16, elc(c.el), 'center'); txt(SP[c.sp].n, x, 310, 16, SP[c.sp].c, 'center'); });
     const c = G.ui.picks[G.ui.i]; txt(`${AR[c.ar].n}  -  ${TR[c.tr].n}: ${TR[c.tr].d}`, 300, 362, 17, C.txt, 'center');
     known(c).forEach((id, i) => { const a = AB[id], y = 410 + i * 62; drawIcon(a, 60, y, 40, alColor(a.al, c)); txt(a.n + (a.heal ? '  (heals)' : '') + (c.eq.indexOf(i) >= 0 ? '' : '  - not equipped'), 92, y - 12, 18, alColor(a.al, c), 'left', true); wrap(a.d, 92, y + 10, 470, 16, C.dim, 19); });
     hint('Left/Right choose    Pinch (Enter) bind');
@@ -814,7 +822,8 @@ SCR.map = {
     if (mp.pos.l === -1) mp.layers[0].forEach((n, i) => { ctx.strokeStyle = sel.i === i ? C.hi : '#5f8597'; ctx.lineWidth = sel.i === i ? 3 : 2; ctx.beginPath(); ctx.moveTo(300, bot + 4); ctx.lineTo(nx(0, i), ny(0)); ctx.stroke(); });
         const drawNode = (n, l, i) => {
       const x = nx(l, i), y = ny(l), here = mp.pos.l === l && mp.pos.i === i, isSel = sel.n === n, r = Math.min(17, rh * 0.42) + (n.type === 'boss' ? 5 : 0);
-      const col = n.foes ? creColor(n.foes[0]) : NODE_COL[n.type];
+      const col = n.foes ? creColor(n.foes[0]) : NODE_COL[n.type], ni = nx_.findIndex(q => q.n === n);
+      if (ni >= 0) hot(x - 24, y - 20, 48, 40, pickRow(ni));
       ctx.lineWidth = isSel ? 4 : 2; P(() => ell(x, y, r, r), col, isSel ? C.hi : col, n.done ? 0.08 : here ? 0.6 : 0.3);
       if (n.done && !here) { ctx.globalAlpha = 0.45; }
       txt(n.foes && n.type === 'battle' ? String(foeLvl(n.foes[0])) : NODE_GLYPH[n.type], x, y + 1, r > 13 ? 16 : 13, '#ffffff', 'center', true); ctx.globalAlpha = 1;
@@ -823,7 +832,7 @@ SCR.map = {
     };
     for (let l = 0; l < N; l++) mp.layers[l].forEach((n, i) => drawNode(n, l, i)); drawNode(mp.boss, N, 0);
     if (mp.pos.l === -1) { P(() => ell(300, bot + 6, 6, 6), C.txt, C.txt, 1); }
-    box(8, 478, 584, 86, C.hi, 2);
+    box(8, 478, 584, 86, C.hi, 2); hot(8, 478, 584, 86, () => key('E'));
     const n = sel.n, way = nx_.length > 1 ? (G.ui.i === 0 ? 'LEFT path' : G.ui.i === nx_.length - 1 ? 'RIGHT path' : 'MIDDLE path') : 'Only path';
     txt(way, 20, 494, 16, C.hi, 'left', true);
     if (n.foes) { const f = n.foes[0]; drawCreature(f, 548, 512, 46, G.t); txt(`${n.type === 'boss' ? 'KEEPER ' : n.type === 'elite' ? 'Elite ' : ''}${f.name}${f.boss ? ' ' + f.title : ''}  Lv ${foeLvl(f)}`, 20, 518, 18, creColor(f), 'left', true); txt(`${EL[f.el].n} / ${SP[f.sp].n}${n.foes.length > 1 ? '   +' + (n.foes.length - 1) + ' more' : ''}`, 20, 544, 16, C.txt, 'left'); }
@@ -835,6 +844,7 @@ SCR.map = {
 };
 function padCell(x, y, w, h, key, a, col, state, sub) {
   const on = state === 'on';
+  hot(x, y, w, h, () => tapKey(key[0]));
   box(x, y, w, h, on ? col : '#2f4450', on ? 3 : 2, on ? 0.12 : 0);
   if (!a) { txt('-', x + w / 2, y + h / 2, 18, '#2f4450', 'center'); return; }
   ctx.globalAlpha = on ? 1 : 0.4; drawIcon(a, x + 26, y + h / 2, 34, col); txt(a.n, x + 50, y + h / 2 - (sub ? 9 : 0), 16, on ? C.txt : C.dim, 'left', true); if (sub) txt(sub, x + 50, y + h / 2 + 11, 14, state === 'cd' ? C.gold : C.dim, 'left'); ctx.globalAlpha = 1;
@@ -857,6 +867,7 @@ SCR.battle = {
       if (u.kind === 'cre') badges(u.ref, p.x - bw / 2 - 24 + (e ? 0 : 0), by + 4);
       let stx = ''; if (u.stun > 0) stx += ' stun'; if (u.dots.length) stx += ' burn'; if (u.fx.some(x => x.m > 1)) stx += ' buff'; if (u.fx.some(x => x.m < 1)) stx += ' weak';
       if (stx && !dead) txt(stx.trim(), p.x + bw / 2 + 6, by + 4, 13, C.gold, 'left');
+      if (e && !dead) hot(p.x - 70, 10, 140, 190, () => { b.tgt = Math.max(0, foes.indexOf(u)); });
       if (e && u === tg && b.phase !== 'end') { const yy = 186; P(() => { ctx.moveTo(p.x - 12, yy + 10); ctx.lineTo(p.x, yy); ctx.lineTo(p.x + 12, yy + 10); }, null, C.hi); }
       if (b.phase === 'input' && b.cur === u) { ctx.fillStyle = C.hi; ctx.fillRect(p.x - 60, 386, 120, 3); }
     });
@@ -878,7 +889,7 @@ SCR.battle = {
       };
       cell('U', 0, 0); cell('D', 0, 1); cell('L', 1, 0); cell('R', 1, 1);
     }
-    box(cx, 454, cw, chh, '#2f4450', 2);
+    box(cx, 454, cw, chh, '#2f4450', 2); hot(cx, 454, cw, chh, () => key('E'));
     txt(cu ? `${uname(cu)}'s turn` : b.phase === 'end' ? (b.result === 'win' ? 'Victory' : 'Defeat') : '...', cx + cw / 2, 470, 16, cu ? C.hi : C.dim, 'center', true);
     txt(foes.length > 1 ? 'Pinch: next target' : 'Pinch: target', cx + cw / 2, 490, 14, C.dim, 'center');
     invLine(582);
@@ -894,10 +905,10 @@ SCR.spoils = {
       box(30, 300, 540, 240, rc, 2);
       txt('RELIC', 46, 320, 14, rc, 'left', true); txt(r.n, 46, 344, 20, rc, 'left', true);
       txt(`+${r.val} ${r.stat.toUpperCase()}   (${EL[r.el].n}-aligned: stronger on a matching bearer)`, 46, 370, 15, C.dim, 'left');
-      ps.forEach((o, i) => { const x = 110 + i * 190, sel = i === s.ri; box(x - 80, 392, 160, 100, sel ? C.hi : '#36505e', sel ? 3 : 2, sel ? 0.12 : 0); if (i === 0) drawHero(x - 44, 440, 50, G.t); else drawCreature(o, x - 44, 440, 50, G.t, { flip: true }); txt(i === 0 ? 'Warden' : o.name, x - 12, 420, 15, i === 0 ? C.txt : creColor(o), 'left', true); txt(`+${relicValFor(r, o)} ${r.stat}`, x - 12, 446, 17, C.good, 'left', true); if (relicValFor(r, o) > r.val) txt('resonates', x - 12, 468, 14, C.gold, 'left'); });
-      txt(`Down: break it for ${10 + r.val} shards`, 300, 518, 15, C.dim, 'center');
+      ps.forEach((o, i) => { const x = 110 + i * 190, sel = i === s.ri; hot(x - 80, 392, 160, 100, () => { if (s.ri === i) key('E'); else s.ri = i; }); box(x - 80, 392, 160, 100, sel ? C.hi : '#36505e', sel ? 3 : 2, sel ? 0.12 : 0); if (i === 0) drawHero(x - 44, 440, 50, G.t); else drawCreature(o, x - 44, 440, 50, G.t, { flip: true }); txt(i === 0 ? 'Warden' : o.name, x - 12, 420, 15, i === 0 ? C.txt : creColor(o), 'left', true); txt(`+${relicValFor(r, o)} ${r.stat}`, x - 12, 446, 17, C.good, 'left', true); if (relicValFor(r, o) > r.val) txt('resonates', x - 12, 468, 14, C.gold, 'left'); });
+      txt(`Down: break it for ${10 + r.val} shards`, 300, 518, 15, C.dim, 'center'); hot(150, 504, 300, 28, () => key('D'));
       hint('Left/Right bearer    Pinch (Enter) give');
-    } else hint('Pinch (Enter) continue');
+    } else { hint('Pinch (Enter) continue'); hot(0, 0, W, H, () => key('E')); }
   },
   key(k) {
     const s = G.sp;
@@ -906,14 +917,15 @@ SCR.spoils = {
   }
 };
 SCR.event = {
+  tapAny: true,
   draw() { const e = G.ev; title(e.title, e.col); let y = 130; e.lines.forEach(l => { y = wrap(l, 50, y, 500, 21, C.txt, 31) + 14; }); hint('Pinch (Enter) continue'); },
   key(k) { if (k !== 'E') return; const e = G.ev; if (e.go === 'battle') startBattle(G.ui.dest.n, { ambush: e.ambush, log: e.log }); else afterNode(); }
 };
 SCR.shop = {
   draw() {
     title('Pedlar of the Road', C.good); const sh = G.shop; G.ui.i = clamp(G.ui.i, 0, sh.length);
-    sh.forEach((it, i) => { const y = 84 + i * 56, s = i === G.ui.i, can = G.run.inv.shards >= it.p; box(30, y - 22, 540, 48, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.12 : 0); txt(it.n, 46, y + 2, 18, can ? C.txt : C.dim, 'left', s); txt(`${it.p}`, 556, y + 2, 18, can ? C.gold : C.bad, 'right', true); });
-    const ly = 84 + sh.length * 56, ls = G.ui.i === sh.length; box(30, ly - 22, 540, 48, ls ? C.hi : '#36505e', ls ? 3 : 2, ls ? 0.12 : 0); txt('Leave', 46, ly + 2, 18, C.txt, 'left', ls);
+    sh.forEach((it, i) => { const y = 84 + i * 56, s = i === G.ui.i, can = G.run.inv.shards >= it.p; hot(30, y - 22, 540, 48, pickRow(i)); box(30, y - 22, 540, 48, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.12 : 0); txt(it.n, 46, y + 2, 18, can ? C.txt : C.dim, 'left', s); txt(`${it.p}`, 556, y + 2, 18, can ? C.gold : C.bad, 'right', true); });
+    const ly = 84 + sh.length * 56, ls = G.ui.i === sh.length; hot(30, ly - 22, 540, 48, pickRow(sh.length)); box(30, ly - 22, 540, 48, ls ? C.hi : '#36505e', ls ? 3 : 2, ls ? 0.12 : 0); txt('Leave', 46, ly + 2, 18, C.txt, 'left', ls);
     if (G.ui.i < sh.length) wrap(sh[G.ui.i].d, 40, 488, 520, 16, C.dim, 21);
     if (G.ui.msg) txt(G.ui.msg, 300, 536, 16, C.good, 'center');
     invLine(560); hint('Up/Down choose    Pinch (Enter) buy');
@@ -927,7 +939,7 @@ SCR.party = {
     const first = clamp(G.ui.i - 5, 0, Math.max(0, ls.length - 7));
     ls.slice(first, first + 7).forEach((o, j) => {
       const i = first + j, y = 92 + j * 60, s = i === G.ui.i, hero = i === 0, act = i <= run.act.length, st = hero ? hstats(o) : cstats(o);
-      box(20, y - 26, 560, 54, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.1 : 0);
+      hot(20, y - 26, 560, 54, pickRow(i)); box(20, y - 26, 560, 54, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.1 : 0);
       if (hero) drawHero(52, y - 2, 40, G.t); else drawCreature(o, 52, y - 2, 40, G.t, { flip: true });
       txt(hero ? 'Warden' : o.name, 86, y - 10, 17, hero ? C.txt : creColor(o), 'left', true); txt(`Lv ${o.lvl}`, 250, y - 10, 16, C.txt, 'left');
       txt(hero ? (o.armor ? `${MAT[o.armor.t - 1]} Mail of ${EL[o.armor.el].n}` : 'No armor') : `${EL[o.el].n} / ${SP[o.sp].n}${o.har ? '  ' + MAT[o.har - 1] + ' harness' : ''}`, 86, y + 12, 14, C.dim, 'left');
@@ -958,7 +970,7 @@ SCR.detail = {
     txt(`${TR[c.tr].n}: ${TR[c.tr].d}${c.marks ? '   Oath Marks ' + c.marks : ''}`, 180, 150, 16, C.gold, 'left');
     txt(`Strong vs ${EL[EL[c.el].beats].n}, weak vs ${EL[ELK.find(e => EL[e].beats === c.el)].n}`, 180, 174, 15, elc(c.el), 'left');
     G.ui.i = clamp(G.ui.i, 0, k.length - 1);
-    k.forEach((id, i) => { const a = AB[id], y = 216 + i * 36, s = i === G.ui.i, eq = c.eq.indexOf(i); box(20, y - 16, 560, 32, s ? C.hi : '#2f4450', s ? 3 : 1, s ? 0.1 : 0); drawIcon(a, 42, y, 26, alColor(a.al, c)); txt(a.n, 64, y, 16, alColor(a.al, c), 'left', true); txt(a.cd ? `recharge ${a.cd}` : 'no recharge', 300, y, 14, C.dim, 'left'); if (eq >= 0) txt('EQUIPPED ' + (eq + 1), 566, y, 14, C.good, 'right', true); });
+    k.forEach((id, i) => { const a = AB[id], y = 216 + i * 36, s = i === G.ui.i, eq = c.eq.indexOf(i); hot(20, y - 16, 560, 32, pickRow(i)); box(20, y - 16, 560, 32, s ? C.hi : '#2f4450', s ? 3 : 1, s ? 0.1 : 0); drawIcon(a, 42, y, 26, alColor(a.al, c)); txt(a.n, 64, y, 16, alColor(a.al, c), 'left', true); txt(a.cd ? `recharge ${a.cd}` : 'no recharge', 300, y, 14, C.dim, 'left'); if (eq >= 0) txt('EQUIPPED ' + (eq + 1), 566, y, 14, C.good, 'right', true); });
     wrap(AB[k[G.ui.i]].d, 30, 216 + k.length * 36 + 10, 540, 16, C.txt, 21);
     txt(k.length < c.learn.length ? `Next ability at Lv ${c.lvl + (c.lvl % 2 ? 2 : 1)}` : `Knows all ${c.learn.length} of its abilities`, 300, 556, 14, C.dim, 'center');
     if (G.ui.msg) txt(G.ui.msg, 300, 536, 15, C.bad, 'center');
@@ -1005,6 +1017,7 @@ SCR.codex = {
   key(k) { if (k === 'L') G.ui.page = (G.ui.page + CODEX_N - 1) % CODEX_N; if (k === 'R') G.ui.page = (G.ui.page + 1) % CODEX_N; if (k === 'E' || k === 'B') { const b = G.ui.back; G.ui = { i: G.ui.mi || 0 }; G.scr = b; } }
 };
 SCR.defeat = {
+  tapAny: true,
   draw() {
     const r = G.run, n = r.act.length + r.stable.length;
     title('The Road Takes You', C.bad);
@@ -1016,11 +1029,13 @@ SCR.defeat = {
   key(k) { if (k === 'E') { bankRoster(G.run); G.run = null; save(); G.ui = { i: 0 }; G.scr = 'title'; } }
 };
 SCR.mapclear = {
+  tapAny: true,
   draw() { title(`Trial ${G.run.map} of ${TRIALS} Complete`, C.gold); txt('A shard of the Covenant', 300, 92, 18, C.hi, 'center', true); wrap(G.ui.mem, 50, 140, 500, 20, C.txt, 30); wrap((G.run.map >= TRIALS ? 'The last Keeper yields. One gate remains.' : 'The party recovers and you gain a Binding Sigil. The next Trial is harder.') + ' Each companion at your side earns an Oath Mark: +3% to its stats, kept through every future walk.', 50, 430, 500, 16, C.dim, 22); hint('Pinch (Enter) walk on'); },
   key(k) { if (k === 'E') { const run = G.run; if (run.map >= TRIALS) { G.meta.done = true; bankRoster(run); G.run = null; save(); G.ui = { page: 0 }; G.scr = 'ending'; return; } run.map++; party().concat(run.stable).forEach(o => healFrac(o, 0.6)); run.inv.sigils++; run.mp = genMap(run); save(); G.ui = { i: 0, toast: `Trial ${run.map} begins.` }; G.scr = 'map'; } }
 };
 
 SCR.ending = {
+  tapAny: true,
   draw() { title('The End of the Road', C.gold); wrap(ENDING[G.ui.page], 50, 120, 500, 21, C.txt, 31); txt(`${G.ui.page + 1} / ${ENDING.length}`, 300, 540, 16, C.dim, 'center'); hint('Pinch (Enter) continue'); },
   key(k) { if (k === 'E') { G.ui.page++; if (G.ui.page >= ENDING.length) { G.ui = { i: 0 }; G.scr = 'title'; } } }
 };
@@ -1036,7 +1051,7 @@ function update(dt) {
     else if (b.phase === 'end') { b.timer -= dt; if (b.timer <= 0) finishBattle(); }
   }
 }
-function draw() { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; SCR[G.scr].draw(); }
+function draw() { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; hots = []; SCR[G.scr].draw(); }
 function key(k) { SCR[G.scr].key(k); dirty = true; }
 const KEYMAP = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', Enter: 'E', ' ': 'E', Escape: 'B', Backspace: 'B', w: 'U', s: 'D', a: 'L', d: 'R' };
 function boot(canvas) {
@@ -1047,7 +1062,12 @@ function boot(canvas) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
   if (typeof window !== 'undefined') { window.addEventListener('pagehide', flush); window.addEventListener('blur', flush); }
   document.addEventListener('keydown', e => { const k = KEYMAP[e.key]; if (!k) return; e.preventDefault(); key(k); });
-  canvas.addEventListener('pointerdown', e => { const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; key(Math.abs(x - 0.5) < 0.17 && Math.abs(y - 0.5) < 0.17 ? 'E' : Math.abs(x - 0.5) > Math.abs(y - 0.5) ? (x < 0.5 ? 'L' : 'R') : (y < 0.5 ? 'U' : 'D')); });
+  canvas.addEventListener('pointerdown', e => {
+    const r = canvas.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W, py = (e.clientY - r.top) / r.height * H;
+    for (let i = hots.length - 1; i >= 0; i--) { const h = hots[i]; if (px >= h[0] && px <= h[0] + h[2] && py >= h[1] && py <= h[1] + h[3]) { h[4](); dirty = true; return; } }
+    if (SCR[G.scr].tapAny) return key('E');
+    const x = px / W, y = py / H; key(Math.abs(x - 0.5) < 0.17 && Math.abs(y - 0.5) < 0.17 ? 'E' : Math.abs(x - 0.5) > Math.abs(y - 0.5) ? (x < 0.5 ? 'L' : 'R') : (y < 0.5 ? 'U' : 'D'));
+  });
   let last = performance.now(), acc = 0;
   const frame = now => { const dt = Math.min(100, now - last); last = now; acc += dt; update(dt); if (acc >= 33) { acc = 0; draw(); } requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
