@@ -469,7 +469,7 @@ const foeLvl = c => G.run.mode === 'ngp' ? Math.max(1, partyAvg() + c.off) : c.l
 /* ---------- run / save ---------- */
 /* Roguelike rules: when the party falls the walk ends. Every creature you have bound is kept, but it returns
    to level 1 and every item (relics, gear, potions, shards) is lost. Oath Marks are the one thing that grows. */
-function resetCreature(c) { c.lvl = 1; c.xp = 0; c.bonus = { hp: 0, atk: 0, def: 0, spd: 0 }; c.har = 0; c.sealed = -1; c.eq = [0, 1]; c.off = 0; delete c.elite; delete c.boss; delete c.pow; c.hp = cstats(c).hp; return c; }
+function resetCreature(c) { if (!c.gloam) { c.lvl = 1; c.xp = 0; } c.bonus = { hp: 0, atk: 0, def: 0, spd: 0 }; c.har = 0; c.sealed = -1; c.eq = [0, 1]; c.off = 0; delete c.elite; delete c.boss; delete c.pow; c.hp = cstats(c).hp; return c; }
 function bankRoster(run) { if (!run) return; const all = run.act.concat(run.stable).map(resetCreature); if (all.length) G.meta.roster = all; G.meta.best = Math.max(G.meta.best || 0, run.map); }
 function newRun(mode) {
   bankRoster(G.run);
@@ -946,7 +946,7 @@ SCR.muster = {
     txt(`${isNgp(run) ? 'The first stretch' : 'Trial 1'} holds: ${run.arch.map(a => AR[a].n + 's').join(' / ')}`, 300, 72, 16, C.gold, 'center');
     const first = clamp(G.ui.i - 3, 0, Math.max(0, ls.length - 6));
     ls.slice(first, first + 6).forEach((c, j) => { const i = first + j, y = 122 + j * 62, s = i === G.ui.i; hot(20, y - 27, 560, 56, pickRow(i)); box(20, y - 27, 560, 56, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.1 : 0); drawCreature(c, 54, y - 2, 42, G.t, { flip: true }); txt(c.name, 90, y - 11, 18, creColor(c), 'left', true); txt(`${EL[c.el].n} ${AR[c.ar].n} / ${SP[c.sp].n}`, 90, y + 12, 15, C.dim, 'left'); txt(known(c).map(id => AB[id].n).join(', '), 566, y - 11, 14, C.txt, 'right'); txt(c.marks ? `Oath Marks ${c.marks}  (+${Math.round(c.marks * MARK_BONUS * 100)}%)` : TR[c.tr].n, 566, y + 12, 14, c.marks ? C.gold : C.dim, 'right'); });
-    txt(`${G.ui.i + 1} of ${ls.length} sworn creatures. All of them return at level 1.`, 300, 506, 15, C.dim, 'center');
+    txt(`${G.ui.i + 1} of ${ls.length} sworn creatures. ${ls.some(c => c.gloam) ? 'All but the Gloam return at level 1.' : 'All of them return at level 1.'}`, 300, 506, 15, C.dim, 'center');
     txt('The rest wait in your stable and can be swapped in from the party menu.', 300, 530, 15, C.dim, 'center');
     hint('Up/Down choose    Pinch (Enter) set out');
   },
@@ -1204,7 +1204,7 @@ SCR.mapclear = {
       if (f.gloam) {
         // The Long Road is walked: the Gloam joins at full strength and the game returns to normal, every gate guarded again.
         G.meta.complete = true; G.meta.bound = [];
-        if (!run.act.concat(run.stable).some(c => c.gloam)) { f.keeper = 1; delete f.boss; f.pow = 1; run.stable.push(f); }
+        if (!run.act.concat(run.stable).some(c => c.gloam)) { f.keeper = 1; delete f.boss; f.pow = 1; f.lvl = 1; f.xp = 0; run.stable.push(f); }
       }
       bankRoster(run); G.run = null;
       G.ui = { page: 0, tru: f.gloam ? 1 : 0, k: f.name === 'Maelis' ? '' : `${f.name} ${f.title} ${(G.meta.roster || []).some(c => c.final && c.name === f.name && c.id === f.id) ? 'kneels' : 'gives way'}, and the last gate opens.` };
