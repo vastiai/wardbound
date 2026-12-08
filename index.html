@@ -476,11 +476,12 @@ const ELK = Object.keys(EL), SPK = Object.keys(SP), ARK = Object.keys(AR);
 AB.strike = { n: 'Strike', al: 'none', pow: 1, cd: 0, tg: 'e', d: 'The Warden\'s own blow. Unaligned: never strong, never weak.' };
 const SAVE_KEY = 'wardbound_v7';
 /* A bound Last Keeper is this much stronger than any other bound creature: a small edge, not a new tier. */
+const LAST_EDGE_HP = 0.07, LAST_EDGE_CHANCE = 0.85;   // a Last Keeper at 7% health or less is easy to bind
 const LAST_KEEPER_EDGE = 1.05;
 const SLOT_LVL = 3, STABLE_MAX = 40, MARK_BONUS = 0.03, MARK_MAX = 8, TRIALS = 10, MAX_MOVES = 4;
 /* New Game+ is the Long Road: one walk of 101 levels. Levels 1-100 are Keepers in random order, every Last Keeper among them;
    level 101 is the Gloam. Each level is a short stretch of road and then its Keeper. */
-const NGP_LEVELS = 101, NGP_POW_BASE = 0.55, NGP_POW_PER_LEVEL = 0.0105, NGP_POW_QUAD = 0.00033;
+const NGP_LEVELS = 101, NGP_POW_BASE = 0.6, NGP_POW_PER_LEVEL = 0.016, NGP_POW_QUAD = 0.0006;
 const runLen = r => (r && r.mode === 'ngp' ? NGP_LEVELS : TRIALS), isNgp = r => !!r && r.mode === 'ngp';
 const allBound = () => (G.meta.bound || []).length >= FINALS.length;
 /* Balance dials: foe level gained per trial, and extra foe HP/Attack per trial to offset relics and gear. */
@@ -850,9 +851,10 @@ function tryBind(u) {
   if (t.ref.final && run.act.concat(run.stable).some(c => c.final && c.name === t.ref.name)) { b.log = `${t.ref.name} is already sworn to you.`; return false; }
   run.inv.sigils--; u.lunge = 320;
   // A Keeper can be bound, barely: 45 points harder than a common creature and never better than 45%.
-  // A Last Keeper is harder again: 50 points, and never better than 35%.
+  // A Last Keeper is harder again: 50 points, and never better than 35%. But wear it down to LAST_EDGE_HP of its
+  // health without finishing it and it yields easily (LAST_EDGE_CHANCE).
   const kp = t.ref.final ? 0.5 : t.ref.boss ? 0.45 : 0, kcap = t.ref.final ? 0.35 : t.ref.boss ? 0.45 : 0.95;
-  const p = clamp(0.12 + 0.8 * (1 - t.ref.hp / t.st.hp) + bondPct() / 200 + kv('bind') / 100 - (t.ref.elite ? 0.2 : 0) - kp, t.ref.boss ? 0.03 : 0.05, kcap);
+  const p = t.ref.final && t.ref.hp <= t.st.hp * LAST_EDGE_HP ? LAST_EDGE_CHANCE : clamp(0.12 + 0.8 * (1 - t.ref.hp / t.st.hp) + bondPct() / 200 + kv('bind') / 100 - (t.ref.elite ? 0.2 : 0) - kp, t.ref.boss ? 0.03 : 0.05, kcap);
   if (chance(p)) { t.gone = true; b.log = `${t.ref.name} takes the oath!`; float(t, 'BOUND', C.gold); }
   else { b.log = `${t.ref.name} breaks the sigil. (${Math.round(p * 100)}% chance)`; float(t, 'resisted', C.dim); }
   return true;
@@ -942,7 +944,7 @@ function genShop(run) {
   // Two pieces of gear of random rarity. Rarely, one of them is an Oathforged piece: far stronger than anything else on the Road.
   const lvl = isNgp(run) ? partyAvg() : 1 + (m - 1) * LVL_PER_TRIAL + 3;
   for (let i = 0; i < 2; i++) {
-    const r = rnd(), rar = i === 1 && chance(SHOP_LEGEND) ? 3 : r < 0.5 ? 0 : r < 0.83 ? 1 : 2, g = makeRelic(makeCreature(lvl, { ar: pick(run.arch) }), 1, { rar });
+    const r = rnd(), rar = i === 1 && !isNgp(run) && chance(SHOP_LEGEND) ? 3 : r < 0.5 ? 0 : r < 0.83 ? 1 : 2, g = makeRelic(makeCreature(lvl, { ar: pick(run.arch) }), 1, { rar });
     o.push({ n: g.n, d: (rar === 3 ? 'OATHFORGED. A weapon-grade piece almost never seen for sale. ' : '') + `${GSN[GS.indexOf(g.slot)]} slot. ${itemLine(g)}. ${EL[g.el].n}-aligned: stronger on a matching bearer.`, p: Math.max(Math.round((30 + 14 * m) * [1, 1.7, 2.8, 6][rar]), Math.round((10 + g.val) * 1.6)), gear: g });   // never cheaper than what breaking it returns
   }
   const dc = 1 - kv('discount') / 100; o.forEach(it => { it.p = Math.max(1, Math.round(it.p * dc)); });
@@ -1403,7 +1405,7 @@ SCR.keeper = {
     badges(c, 222, 396); txt(`${EL[c.el].n} / ${SP[c.sp].n}    Lv ${foeLvl(c)}`, 256, 396, 16, C.txt, 'left');
     wrap(withGloam(run) && !c.gloam ? (c.final ? GLOAM_LASTLINE : GLOAM_KLINES[((c.ki || 0) + run.map) % GLOAM_KLINES.length]).replace('{N}', c.name) : c.kline, 50, 432, 500, 17, C.txt, 24);
     txt(c.gloam ? 'Its element changes every round.  At half health it catches fire.' : `Signature: ${AB[c.ksig].n}.  At half health its oath catches fire.`, 300, 528, 15, C.dim, 'center');
-    txt(c.gloam ? 'It cannot be bound here. Beat it and it walks with you.' : c.final && run.act.concat(run.stable).some(q => q.final && q.name === c.name) ? 'Already sworn to you. It cannot be bound twice.' : c.final ? `A Last Keeper can be bound, at the very edge.  Bound so far: ${(G.meta.bound || []).length} of ${FINALS.length}${(G.meta.bound || []).indexOf(c.name) >= 0 ? ' (this one already)' : ''}` : 'A Keeper can be bound, but only at the very edge.', 300, 550, 15, c.final ? C.gold : C.dim, 'center');
+    txt(c.gloam ? 'It cannot be bound here. Beat it and it walks with you.' : c.final && run.act.concat(run.stable).some(q => q.final && q.name === c.name) ? 'Already sworn to you. It cannot be bound twice.' : c.final ? `A Last Keeper yields easily at 7% health or less.  Bound so far: ${(G.meta.bound || []).length} of ${FINALS.length}${(G.meta.bound || []).indexOf(c.name) >= 0 ? ' (this one already)' : ''}` : 'A Keeper can be bound, but only at the very edge.', 300, 550, 15, c.final ? C.gold : C.dim, 'center');
     hint(c.gloam ? 'Pinch (Enter) face the Gloam' : 'Pinch (Enter) face the Keeper');
   },
   key(k) { if (k === 'E') startBattle(G.ui.dest.n); }
@@ -1647,7 +1649,7 @@ SCR.codex = {
     const p = G.ui.page;
     if (p === 0) {
       title('Codex: Controls'); let y = 86;
-      ['MAP  Left/Right pick a path, pinch to travel. The panel shows what waits there. Down opens your party, Up opens this codex.', 'BATTLE  Up/Down fire your first companion\'s two equipped abilities. Left/Right fire your second companion\'s. On the Warden\'s turn: Up Strike, Left Bind, Right Draught, Down Guard. Pinch changes target.', 'BIND OR UNMAKE  Binding a weakened creature costs a sigil and adds it to your party. Unmaking it instead gives full XP, shards and a chance at its gear. Even a Keeper can be bound, but only when it is nearly spent, and never better than a 45% chance. The ten Last Keepers can be bound too, at 35% at best; a bound Last Keeper is 5% stronger than any other creature. Bind all ten and New Game+ opens: the Long Road, a hundred Keepers in one walk with the Gloam behind them. Beat the Gloam and it walks with you.', 'GEAR  The Warden and each creature wear two rings, a body piece and a neck piece. Change or remove them from the party menu (pinch a member). Spare pieces wait in the bag.', 'THE ROAD TAKES YOU  If the whole party falls, the walk is over and you begin again at Trial 1. Every creature you bound comes with you, back at level 1. Gear, draughts and shards are lost. A companion earns an Oath Mark for each Trial it clears at your side: +3% to its stats, kept forever. Each Trial cleared also gives a permanent keepsake and 10 Tithe Coins.'].forEach(s => { y = wrap(s, 34, y, 532, 15, C.txt, 20) + 9; });
+      ['MAP  Left/Right pick a path, pinch to travel. The panel shows what waits there. Down opens your party, Up opens this codex.', 'BATTLE  Up/Down fire your first companion\'s two equipped abilities. Left/Right fire your second companion\'s. On the Warden\'s turn: Up Strike, Left Bind, Right Draught, Down Guard. Pinch changes target.', 'BIND OR UNMAKE  Binding a weakened creature costs a sigil and adds it to your party. Unmaking it instead gives full XP, shards and a chance at its gear. Even a Keeper can be bound, but only when it is nearly spent, and never better than a 45% chance. The ten Last Keepers can be bound too: hard until they are at 7% health or less, then easy; a bound Last Keeper is 5% stronger than any other creature. Bind all ten and New Game+ opens: the Long Road, a hundred Keepers in one walk with the Gloam behind them. Beat the Gloam and it walks with you.', 'GEAR  The Warden and each creature wear two rings, a body piece and a neck piece. Change or remove them from the party menu (pinch a member). Spare pieces wait in the bag.', 'THE ROAD TAKES YOU  If the whole party falls, the walk is over and you begin again at Trial 1. Every creature you bound comes with you, back at level 1. Gear, draughts and shards are lost. A companion earns an Oath Mark for each Trial it clears at your side: +3% to its stats, kept forever. Each Trial cleared also gives a permanent keepsake and 10 Tithe Coins.'].forEach(s => { y = wrap(s, 34, y, 532, 15, C.txt, 20) + 9; });
     } else if (p === 1) {
       title('Codex: Elements'); const cx = 300, cy = 250, R = 130;
       ELK.forEach((e, i) => { const a = -Math.PI / 2 + i * Math.PI * 2 / 5, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R, a2 = -Math.PI / 2 + (i + 1) * Math.PI * 2 / 5, x2 = cx + Math.cos(a2) * R, y2 = cy + Math.sin(a2) * R, dx = x2 - x, dy = y2 - y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L; ctx.lineWidth = 3; P(() => { ctx.moveTo(x + ux * 46, y + uy * 46); ctx.lineTo(x2 - ux * 46, y2 - uy * 46); ctx.lineTo(x2 - ux * 58 - uy * 8, y2 - uy * 58 + ux * 8); ctx.moveTo(x2 - ux * 46, y2 - uy * 46); ctx.lineTo(x2 - ux * 58 + uy * 8, y2 - uy * 58 - ux * 8); }, null, elc(e)); P(() => ell(x, y, 40, 22), elc(e), elc(e), 0.2); txt(EL[e].n, x, y, 18, elc(e), 'center', true); });
