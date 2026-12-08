@@ -229,59 +229,59 @@ const AR = {
   /* 56 more creature types. Each fights with the signature move of the family it resembles; fl marks art that faces left. */
   wolf: { n: 'Wolf', pl: 'Wolves', suf: ['howl', 'stalk', 'snarl', 'mane'], m: { hp: 1.0, atk: 1.2, def: 0.9, spd: 1.05 }, part: ['Canine', 'atk'], sig: 'packrush', d: { bw: 34, bh: 19, hr: 14, hx: -36, hy: -14, legs: 4, ear: 1, tail: 1 } },
   bear: { n: 'Bear', suf: ['paw', 'maul', 'roar', 'hide'], m: { hp: 1.3, atk: 1.1, def: 1.05, spd: 0.7 }, part: ['Claw', 'hp'], sig: 'groundpound', fl: 1, d: { bw: 25, bh: 30, hr: 13, hx: 0, hy: -42, legs: 2, arms: 1, thick: 1 } },
-  boar: { n: 'Boar', suf: ['tusk', 'bristle', 'snout', 'charge'], m: { hp: 1.15, atk: 1.1, def: 1.0, spd: 0.9 }, part: ['Tusk', 'atk'], sig: 'gore', fl: 1, d: { bw: 32, bh: 17, hr: 12, hx: -36, hy: -24, legs: 4, antler: 1 } },
-  fox: { n: 'Fox', pl: 'Foxes', suf: ['brush', 'slink', 'yip', 'trick'], m: { hp: 0.85, atk: 1.05, def: 0.85, spd: 1.35 }, part: ['Brush', 'spd'], sig: 'packrush', fl: 1, d: { bw: 34, bh: 19, hr: 14, hx: -36, hy: -14, legs: 4, ear: 1, tail: 1 } },
+  boar: { n: 'Boar', suf: ['root', 'bristle', 'snout', 'charge'], m: { hp: 1.15, atk: 1.1, def: 1.0, spd: 0.9 }, part: ['Tusk', 'atk'], sig: 'gore', fl: 1, d: { bw: 32, bh: 17, hr: 12, hx: -36, hy: -24, legs: 4, antler: 1 } },
+  fox: { n: 'Fox', pl: 'Foxes', suf: ['ember', 'slink', 'yip', 'trick'], m: { hp: 0.85, atk: 1.05, def: 0.85, spd: 1.35 }, part: ['Brush', 'spd'], sig: 'packrush', fl: 1, d: { bw: 34, bh: 19, hr: 14, hx: -36, hy: -14, legs: 4, ear: 1, tail: 1 } },
   lynx: { n: 'Lynx', pl: 'Lynxes', suf: ['claw', 'prowl', 'tuft', 'pounce'], m: { hp: 0.9, atk: 1.2, def: 0.85, spd: 1.2 }, part: ['Whisker', 'spd'], sig: 'packrush', d: { bw: 34, bh: 19, hr: 14, hx: -36, hy: -14, legs: 4, ear: 1, tail: 1 } },
-  ram: { n: 'Ram', suf: ['horn', 'butt', 'fleece', 'crag'], m: { hp: 1.1, atk: 1.05, def: 1.15, spd: 0.85 }, part: ['Curl-Horn', 'def'], sig: 'gore', d: { bw: 32, bh: 17, hr: 12, hx: -36, hy: -24, legs: 4, antler: 1 } },
-  bull: { n: 'Bull', suf: ['hoof', 'gore', 'bellow', 'yoke'], m: { hp: 1.25, atk: 1.15, def: 1.0, spd: 0.75 }, part: ['Hoof', 'hp'], sig: 'gore', fl: 1, d: { bw: 32, bh: 17, hr: 12, hx: -36, hy: -24, legs: 4, antler: 1 } },
+  ram: { n: 'Ram', suf: ['bleat', 'butt', 'fleece', 'crag'], m: { hp: 1.1, atk: 1.05, def: 1.15, spd: 0.85 }, part: ['Curl-Horn', 'def'], sig: 'gore', d: { bw: 32, bh: 17, hr: 12, hx: -36, hy: -24, legs: 4, antler: 1 } },
+  bull: { n: 'Bull', suf: ['stamp', 'gore', 'bellow', 'yoke'], m: { hp: 1.25, atk: 1.15, def: 1.0, spd: 0.75 }, part: ['Hoof', 'hp'], sig: 'gore', fl: 1, d: { bw: 32, bh: 17, hr: 12, hx: -36, hy: -24, legs: 4, antler: 1 } },
   rat: { n: 'Rat', suf: ['gnaw', 'tail', 'skitter', 'nip'], m: { hp: 0.8, atk: 1.05, def: 0.8, spd: 1.4 }, part: ['Incisor', 'spd'], sig: 'hexjab', fl: 1, d: { bw: 17, bh: 22, hr: 15, hx: 0, hy: -34, legs: 2, wing: 1, horn: 1, tail: 1, arms: 1 } },
-  bat: { n: 'Bat', suf: ['wing', 'screech', 'fang', 'dusk'], m: { hp: 0.8, atk: 1.1, def: 0.8, spd: 1.4 }, part: ['Wing-Membrane', 'spd'], sig: 'dustveil', d: { bw: 11, bh: 24, hr: 10, hx: 0, hy: -30, legs: 0, wing: 2, float: 1, ant: 1 } },
-  owl: { n: 'Owl', suf: ['hoot', 'stare', 'plume', 'hush'], m: { hp: 0.95, atk: 1.1, def: 0.95, spd: 1.1 }, part: ['Plume', 'def'], sig: 'divebomb', d: { bw: 24, bh: 18, hr: 11, hx: -26, hy: -26, legs: 2, wing: 1, tail: 1, beak: 1 } },
+  bat: { n: 'Bat', suf: ['flit', 'screech', 'fang', 'dusk'], m: { hp: 0.8, atk: 1.1, def: 0.8, spd: 1.4 }, part: ['Wing-Membrane', 'spd'], sig: 'dustveil', d: { bw: 11, bh: 24, hr: 10, hx: 0, hy: -30, legs: 0, wing: 2, float: 1, ant: 1 } },
+  owl: { n: 'Owl', suf: ['hoot', 'stare', 'talon', 'hush'], m: { hp: 0.95, atk: 1.1, def: 0.95, spd: 1.1 }, part: ['Plume', 'def'], sig: 'divebomb', d: { bw: 24, bh: 18, hr: 11, hx: -26, hy: -26, legs: 2, wing: 1, tail: 1, beak: 1 } },
   crow: { n: 'Crow', suf: ['caw', 'peck', 'omen', 'quill'], m: { hp: 0.85, atk: 1.15, def: 0.85, spd: 1.25 }, part: ['Black Quill', 'atk'], sig: 'divebomb', d: { bw: 24, bh: 18, hr: 11, hx: -26, hy: -26, legs: 2, wing: 1, tail: 1, beak: 1 } },
-  heron: { n: 'Heron', suf: ['beak', 'wade', 'spear', 'crest'], m: { hp: 0.9, atk: 1.2, def: 0.85, spd: 1.15 }, part: ['Spear-Beak', 'atk'], sig: 'divebomb', fl: 1, d: { bw: 24, bh: 18, hr: 11, hx: -26, hy: -26, legs: 2, wing: 1, tail: 1, beak: 1 } },
+  heron: { n: 'Heron', suf: ['reed', 'wade', 'spear', 'crest'], m: { hp: 0.9, atk: 1.2, def: 0.85, spd: 1.15 }, part: ['Spear-Beak', 'atk'], sig: 'divebomb', fl: 1, d: { bw: 24, bh: 18, hr: 11, hx: -26, hy: -26, legs: 2, wing: 1, tail: 1, beak: 1 } },
   vulture: { n: 'Vulture', suf: ['carrion', 'circle', 'hook', 'gullet'], m: { hp: 1.15, atk: 1.0, def: 1.0, spd: 0.95 }, part: ['Hooked Beak', 'hp'], sig: 'divebomb', d: { bw: 24, bh: 18, hr: 11, hx: -26, hy: -26, legs: 2, wing: 1, tail: 1, beak: 1 } },
-  rooster: { n: 'Rooster', suf: ['crow', 'spur', 'comb', 'strut'], m: { hp: 0.95, atk: 1.2, def: 0.9, spd: 1.05 }, part: ['Spur', 'atk'], sig: 'divebomb', d: { bw: 24, bh: 18, hr: 11, hx: -26, hy: -26, legs: 2, wing: 1, tail: 1, beak: 1 } },
+  rooster: { n: 'Rooster', suf: ['crow', 'dawn', 'comb', 'strut'], m: { hp: 0.95, atk: 1.2, def: 0.9, spd: 1.05 }, part: ['Spur', 'atk'], sig: 'divebomb', d: { bw: 24, bh: 18, hr: 11, hx: -26, hy: -26, legs: 2, wing: 1, tail: 1, beak: 1 } },
   swan: { n: 'Swan', suf: ['neck', 'hiss', 'down', 'glide'], m: { hp: 1.05, atk: 1.0, def: 1.1, spd: 0.95 }, part: ['Down', 'def'], sig: 'divebomb', fl: 1, d: { bw: 24, bh: 18, hr: 11, hx: -26, hy: -26, legs: 2, wing: 1, tail: 1, beak: 1 } },
-  parrot: { n: 'Parrot', suf: ['squawk', 'mimic', 'crest', 'chatter'], m: { hp: 0.85, atk: 1.05, def: 0.85, spd: 1.35 }, part: ['Crest Feather', 'spd'], sig: 'divebomb', fl: 1, d: { bw: 24, bh: 18, hr: 11, hx: -26, hy: -26, legs: 2, wing: 1, tail: 1, beak: 1 } },
+  parrot: { n: 'Parrot', suf: ['squawk', 'mimic', 'echo', 'chatter'], m: { hp: 0.85, atk: 1.05, def: 0.85, spd: 1.35 }, part: ['Crest Feather', 'spd'], sig: 'divebomb', fl: 1, d: { bw: 24, bh: 18, hr: 11, hx: -26, hy: -26, legs: 2, wing: 1, tail: 1, beak: 1 } },
   toad: { n: 'Toad', suf: ['croak', 'wart', 'gulp', 'bog'], m: { hp: 1.25, atk: 0.95, def: 1.05, spd: 0.85 }, part: ['Wart', 'hp'], sig: 'stingveil', d: { bw: 27, bh: 20, hr: 0, legs: 5, float: 1, tent: 1 } },
-  lizard: { n: 'Lizard', suf: ['frill', 'dart', 'bask', 'tail'], m: { hp: 0.9, atk: 1.1, def: 0.9, spd: 1.25 }, part: ['Frill', 'spd'], sig: 'constrict', d: { bw: 36, bh: 11, hr: 12, hx: -38, hy: -20, legs: 0, tail: 2 } },
-  tortoise: { n: 'Tortoise', suf: ['shell', 'plod', 'dome', 'age'], m: { hp: 1.2, atk: 0.85, def: 1.45, spd: 0.6 }, part: ['Shell Plate', 'def'], sig: 'shellslam', fl: 1, d: { bw: 30, bh: 23, hr: 10, hx: -34, hy: 4, legs: 6, horn: 1, shell: 1 } },
+  lizard: { n: 'Lizard', suf: ['scurry', 'dart', 'bask', 'tail'], m: { hp: 0.9, atk: 1.1, def: 0.9, spd: 1.25 }, part: ['Frill', 'spd'], sig: 'constrict', d: { bw: 36, bh: 11, hr: 12, hx: -38, hy: -20, legs: 0, tail: 2 } },
+  tortoise: { n: 'Tortoise', suf: ['crawl', 'plod', 'dome', 'age'], m: { hp: 1.2, atk: 0.85, def: 1.45, spd: 0.6 }, part: ['Carapace', 'def'], sig: 'shellslam', fl: 1, d: { bw: 30, bh: 23, hr: 10, hx: -34, hy: 4, legs: 6, horn: 1, shell: 1 } },
   crocodile: { n: 'Crocodile', suf: ['jaw', 'snap', 'roll', 'scute'], m: { hp: 1.2, atk: 1.25, def: 1.05, spd: 0.65 }, part: ['Scute', 'atk'], sig: 'constrict', fl: 1, d: { bw: 36, bh: 11, hr: 12, hx: -38, hy: -20, legs: 0, tail: 2 } },
   salamander: { n: 'Salamander', suf: ['spot', 'ooze', 'newt', 'creep'], m: { hp: 1.0, atk: 1.05, def: 0.95, spd: 1.1 }, part: ['Spotted Hide', 'hp'], sig: 'constrict', d: { bw: 36, bh: 11, hr: 12, hx: -38, hy: -20, legs: 0, tail: 2 } },
   chameleon: { n: 'Chameleon', suf: ['hue', 'tongue', 'curl', 'blend'], m: { hp: 0.9, atk: 1.05, def: 1.0, spd: 1.15 }, part: ['Shifting Scale', 'def'], sig: 'constrict', d: { bw: 36, bh: 11, hr: 12, hx: -38, hy: -20, legs: 0, tail: 2 } },
   armadillo: { n: 'Armadillo', suf: ['band', 'roll', 'plate', 'dig'], m: { hp: 1.0, atk: 0.9, def: 1.4, spd: 0.8 }, part: ['Band', 'def'], sig: 'shellslam', fl: 1, d: { bw: 30, bh: 23, hr: 10, hx: -34, hy: 4, legs: 6, horn: 1, shell: 1 } },
-  pangolin: { n: 'Pangolin', suf: ['scale', 'coil', 'rake', 'husk'], m: { hp: 1.05, atk: 1.05, def: 1.3, spd: 0.7 }, part: ['Keratin Scale', 'def'], sig: 'shellslam', fl: 1, d: { bw: 30, bh: 23, hr: 10, hx: -34, hy: 4, legs: 6, horn: 1, shell: 1 } },
-  crab: { n: 'Crab', suf: ['pincer', 'scuttle', 'brine', 'claw'], m: { hp: 1.0, atk: 1.1, def: 1.3, spd: 0.75 }, part: ['Pincer', 'atk'], sig: 'shellslam', d: { bw: 30, bh: 23, hr: 10, hx: -34, hy: 4, legs: 6, horn: 1, shell: 1 } },
+  pangolin: { n: 'Pangolin', suf: ['armor', 'coil', 'rake', 'husk'], m: { hp: 1.05, atk: 1.05, def: 1.3, spd: 0.7 }, part: ['Keratin Scale', 'def'], sig: 'shellslam', fl: 1, d: { bw: 30, bh: 23, hr: 10, hx: -34, hy: 4, legs: 6, horn: 1, shell: 1 } },
+  crab: { n: 'Crab', suf: ['nip', 'scuttle', 'brine', 'claw'], m: { hp: 1.0, atk: 1.1, def: 1.3, spd: 0.75 }, part: ['Pincer', 'atk'], sig: 'shellslam', d: { bw: 30, bh: 23, hr: 10, hx: -34, hy: 4, legs: 6, horn: 1, shell: 1 } },
   shark: { n: 'Shark', suf: ['fin', 'bite', 'frenzy', 'gill'], m: { hp: 1.0, atk: 1.35, def: 0.85, spd: 0.95 }, part: ['Tooth', 'atk'], sig: 'constrict', fl: 1, d: { bw: 36, bh: 11, hr: 12, hx: -38, hy: -20, legs: 0, tail: 2 } },
   squid: { n: 'Squid', suf: ['ink', 'sucker', 'mantle', 'jet'], m: { hp: 0.95, atk: 1.1, def: 0.85, spd: 1.2 }, part: ['Ink Sac', 'spd'], sig: 'stingveil', d: { bw: 27, bh: 20, hr: 0, legs: 5, float: 1, tent: 1 } },
   eel: { n: 'Eel', suf: ['jolt', 'slither', 'gulp', 'glide'], m: { hp: 0.9, atk: 1.2, def: 0.85, spd: 1.15 }, part: ['Slick Skin', 'spd'], sig: 'constrict', fl: 1, d: { bw: 36, bh: 11, hr: 12, hx: -38, hy: -20, legs: 0, tail: 2 } },
   seahorse: { n: 'Seahorse', suf: ['curl', 'drift', 'snout', 'frond'], m: { hp: 0.9, atk: 0.95, def: 1.2, spd: 1.05 }, part: ['Bony Ring', 'def'], sig: 'stingveil', d: { bw: 27, bh: 20, hr: 0, legs: 5, float: 1, tent: 1 } },
-  angler: { n: 'Angler', suf: ['lure', 'gape', 'gloom', 'lantern'], m: { hp: 1.0, atk: 1.3, def: 0.9, spd: 0.85 }, part: ['Lure', 'atk'], sig: 'hexjab', fl: 1, d: { bw: 17, bh: 22, hr: 15, hx: 0, hy: -34, legs: 2, wing: 1, horn: 1, tail: 1, arms: 1 } },
-  ray: { n: 'Ray', suf: ['wing', 'barb', 'glide', 'sweep'], m: { hp: 1.05, atk: 1.0, def: 0.95, spd: 1.15 }, part: ['Tail Barb', 'spd'], sig: 'dustveil', fl: 1, d: { bw: 11, bh: 24, hr: 10, hx: 0, hy: -30, legs: 0, wing: 2, float: 1, ant: 1 } },
-  nautilus: { n: 'Nautilus', pl: 'Nautiluses', suf: ['spiral', 'chamber', 'siphon', 'whorl'], m: { hp: 1.1, atk: 0.9, def: 1.35, spd: 0.75 }, part: ['Spiral Shell', 'def'], sig: 'shellslam', fl: 1, d: { bw: 30, bh: 23, hr: 10, hx: -34, hy: 4, legs: 6, horn: 1, shell: 1 } },
-  mantis: { n: 'Mantis', pl: 'Mantises', suf: ['scythe', 'pray', 'lunge', 'reap'], m: { hp: 0.85, atk: 1.35, def: 0.8, spd: 1.15 }, part: ['Scythe-Arm', 'atk'], sig: 'hexjab', d: { bw: 17, bh: 22, hr: 15, hx: 0, hy: -34, legs: 2, wing: 1, horn: 1, tail: 1, arms: 1 } },
-  wasp: { n: 'Wasp', suf: ['sting', 'buzz', 'swarm', 'venom'], m: { hp: 0.8, atk: 1.3, def: 0.8, spd: 1.25 }, part: ['Stinger', 'atk'], sig: 'dustveil', fl: 1, d: { bw: 11, bh: 24, hr: 10, hx: 0, hy: -30, legs: 0, wing: 2, float: 1, ant: 1 } },
-  ant: { n: 'Ant', suf: ['mandible', 'march', 'brood', 'drone'], m: { hp: 0.95, atk: 1.05, def: 1.15, spd: 0.95 }, part: ['Mandible', 'atk'], sig: 'shellslam', fl: 1, d: { bw: 30, bh: 23, hr: 10, hx: -34, hy: 4, legs: 6, horn: 1, shell: 1 } },
+  angler: { n: 'Angler', suf: ['deep', 'gape', 'gloom', 'lantern'], m: { hp: 1.0, atk: 1.3, def: 0.9, spd: 0.85 }, part: ['Lure', 'atk'], sig: 'hexjab', fl: 1, d: { bw: 17, bh: 22, hr: 15, hx: 0, hy: -34, legs: 2, wing: 1, horn: 1, tail: 1, arms: 1 } },
+  ray: { n: 'Ray', suf: ['wing', 'shade', 'glide', 'sweep'], m: { hp: 1.05, atk: 1.0, def: 0.95, spd: 1.15 }, part: ['Tail Barb', 'spd'], sig: 'dustveil', fl: 1, d: { bw: 11, bh: 24, hr: 10, hx: 0, hy: -30, legs: 0, wing: 2, float: 1, ant: 1 } },
+  nautilus: { n: 'Nautilus', pl: 'Nautiluses', suf: ['drift', 'chamber', 'siphon', 'whorl'], m: { hp: 1.1, atk: 0.9, def: 1.35, spd: 0.75 }, part: ['Spiral Shell', 'def'], sig: 'shellslam', fl: 1, d: { bw: 30, bh: 23, hr: 10, hx: -34, hy: 4, legs: 6, horn: 1, shell: 1 } },
+  mantis: { n: 'Mantis', pl: 'Mantises', suf: ['stalk', 'pray', 'lunge', 'reap'], m: { hp: 0.85, atk: 1.35, def: 0.8, spd: 1.15 }, part: ['Scythe-Arm', 'atk'], sig: 'hexjab', d: { bw: 17, bh: 22, hr: 15, hx: 0, hy: -34, legs: 2, wing: 1, horn: 1, tail: 1, arms: 1 } },
+  wasp: { n: 'Wasp', suf: ['dart', 'buzz', 'swarm', 'venom'], m: { hp: 0.8, atk: 1.3, def: 0.8, spd: 1.25 }, part: ['Stinger', 'atk'], sig: 'dustveil', fl: 1, d: { bw: 11, bh: 24, hr: 10, hx: 0, hy: -30, legs: 0, wing: 2, float: 1, ant: 1 } },
+  ant: { n: 'Ant', suf: ['toil', 'march', 'brood', 'drone'], m: { hp: 0.95, atk: 1.05, def: 1.15, spd: 0.95 }, part: ['Mandible', 'atk'], sig: 'shellslam', fl: 1, d: { bw: 30, bh: 23, hr: 10, hx: -34, hy: 4, legs: 6, horn: 1, shell: 1 } },
   dragonfly: { n: 'Dragonfly', suf: ['dart', 'hover', 'glint', 'needle'], m: { hp: 0.8, atk: 1.05, def: 0.8, spd: 1.5 }, part: ['Glass Wing', 'spd'], sig: 'dustveil', fl: 1, d: { bw: 11, bh: 24, hr: 10, hx: 0, hy: -30, legs: 0, wing: 2, float: 1, ant: 1 } },
   snail: { n: 'Snail', suf: ['slime', 'spiral', 'creep', 'stalk'], m: { hp: 1.25, atk: 0.85, def: 1.4, spd: 0.55 }, part: ['Shell Whorl', 'def'], sig: 'stingveil', d: { bw: 27, bh: 20, hr: 0, legs: 5, float: 1, tent: 1 } },
   centipede: { n: 'Centipede', suf: ['leg', 'sting', 'ripple', 'segment'], m: { hp: 0.95, atk: 1.15, def: 0.95, spd: 1.1 }, part: ['Segment', 'def'], sig: 'constrict', fl: 1, d: { bw: 36, bh: 11, hr: 12, hx: -38, hy: -20, legs: 0, tail: 2 } },
-  firefly: { n: 'Firefly', suf: ['glow', 'blink', 'ember', 'lamp'], m: { hp: 0.8, atk: 1.15, def: 0.8, spd: 1.3 }, part: ['Lamp', 'spd'], sig: 'flicker', fl: 1, d: { bw: 22, bh: 22, hr: 0, legs: 0, float: 1, flame: 1 } },
+  firefly: { n: 'Firefly', suf: ['glow', 'blink', 'ember', 'flicker'], m: { hp: 0.8, atk: 1.15, def: 0.8, spd: 1.3 }, part: ['Lamp', 'spd'], sig: 'flicker', fl: 1, d: { bw: 22, bh: 22, hr: 0, legs: 0, float: 1, flame: 1 } },
   cicada: { n: 'Cicada', suf: ['drone', 'husk', 'shrill', 'molt'], m: { hp: 0.95, atk: 1.0, def: 1.05, spd: 1.1 }, part: ['Shed Husk', 'hp'], sig: 'dustveil', fl: 1, d: { bw: 11, bh: 24, hr: 10, hx: 0, hy: -30, legs: 0, wing: 2, float: 1, ant: 1 } },
-  mushroom: { n: 'Mushroom', suf: ['cap', 'spore', 'gill', 'stalk'], m: { hp: 1.2, atk: 0.9, def: 1.0, spd: 0.95 }, part: ['Spore Cap', 'hp'], sig: 'stingveil', d: { bw: 27, bh: 20, hr: 0, legs: 5, float: 1, tent: 1 } },
+  mushroom: { n: 'Mushroom', suf: ['bloom', 'spore', 'gill', 'stalk'], m: { hp: 1.2, atk: 0.9, def: 1.0, spd: 0.95 }, part: ['Spore Cap', 'hp'], sig: 'stingveil', d: { bw: 27, bh: 20, hr: 0, legs: 5, float: 1, tent: 1 } },
   treant: { n: 'Treant', suf: ['bark', 'root', 'bough', 'knot'], m: { hp: 1.35, atk: 1.0, def: 1.15, spd: 0.6 }, part: ['Heartwood', 'hp'], sig: 'groundpound', d: { bw: 25, bh: 30, hr: 13, hx: 0, hy: -42, legs: 2, arms: 1, thick: 1 } },
   slime: { n: 'Slime', suf: ['ooze', 'glob', 'drip', 'quiver'], m: { hp: 1.35, atk: 0.85, def: 0.9, spd: 0.95 }, part: ['Jelly Core', 'hp'], sig: 'stingveil', d: { bw: 27, bh: 20, hr: 0, legs: 5, float: 1, tent: 1 } },
   gargoyle: { n: 'Gargoyle', suf: ['perch', 'grimace', 'spout', 'wing'], m: { hp: 1.05, atk: 1.1, def: 1.25, spd: 0.75 }, part: ['Stone Wing', 'def'], sig: 'hexjab', d: { bw: 17, bh: 22, hr: 15, hx: 0, hy: -34, legs: 2, wing: 1, horn: 1, tail: 1, arms: 1 } },
   scarecrow: { n: 'Scarecrow', suf: ['straw', 'stitch', 'rag', 'post'], m: { hp: 0.9, atk: 1.15, def: 0.85, spd: 1.2 }, part: ['Straw Heart', 'atk'], sig: 'hexjab', d: { bw: 17, bh: 22, hr: 15, hx: 0, hy: -34, legs: 2, wing: 1, horn: 1, tail: 1, arms: 1 } },
   mandrake: { n: 'Mandrake', suf: ['shriek', 'root', 'wail', 'sprout'], m: { hp: 0.9, atk: 1.3, def: 0.8, spd: 1.05 }, part: ['Screaming Root', 'atk'], sig: 'flicker', d: { bw: 22, bh: 22, hr: 0, legs: 0, float: 1, flame: 1 } },
-  cactus: { n: 'Cactus', pl: 'Cacti', suf: ['spine', 'needle', 'bloom', 'thirst'], m: { hp: 1.2, atk: 1.0, def: 1.2, spd: 0.7 }, part: ['Spine', 'def'], sig: 'groundpound', d: { bw: 25, bh: 30, hr: 13, hx: 0, hy: -42, legs: 2, arms: 1, thick: 1 } },
-  crystal: { n: 'Crystal', suf: ['shard', 'facet', 'prism', 'glint'], m: { hp: 1.1, atk: 1.15, def: 1.3, spd: 0.6 }, part: ['Facet', 'def'], sig: 'groundpound', d: { bw: 25, bh: 30, hr: 13, hx: 0, hy: -42, legs: 2, arms: 1, thick: 1 } },
-  drake: { n: 'Drake', suf: ['flame', 'wing', 'scale', 'hoard'], m: { hp: 1.1, atk: 1.25, def: 1.05, spd: 0.8 }, part: ['Drake Scale', 'atk'], sig: 'hexjab', fl: 1, d: { bw: 17, bh: 22, hr: 15, hx: 0, hy: -34, legs: 2, wing: 1, horn: 1, tail: 1, arms: 1 } },
+  cactus: { n: 'Cactus', pl: 'Cacti', suf: ['prickle', 'needle', 'bloom', 'thirst'], m: { hp: 1.2, atk: 1.0, def: 1.2, spd: 0.7 }, part: ['Spine', 'def'], sig: 'groundpound', d: { bw: 25, bh: 30, hr: 13, hx: 0, hy: -42, legs: 2, arms: 1, thick: 1 } },
+  crystal: { n: 'Crystal', suf: ['shard', 'gleam', 'prism', 'glint'], m: { hp: 1.1, atk: 1.15, def: 1.3, spd: 0.6 }, part: ['Facet', 'def'], sig: 'groundpound', d: { bw: 25, bh: 30, hr: 13, hx: 0, hy: -42, legs: 2, arms: 1, thick: 1 } },
+  drake: { n: 'Drake', suf: ['flame', 'wing', 'ember', 'hoard'], m: { hp: 1.1, atk: 1.25, def: 1.05, spd: 0.8 }, part: ['Drake Scale', 'atk'], sig: 'hexjab', fl: 1, d: { bw: 17, bh: 22, hr: 15, hx: 0, hy: -34, legs: 2, wing: 1, horn: 1, tail: 1, arms: 1 } },
   unicorn: { n: 'Unicorn', suf: ['horn', 'mane', 'grace', 'hoof'], m: { hp: 1.05, atk: 1.05, def: 1.0, spd: 1.1 }, part: ['Alicorn', 'hp'], sig: 'gore', fl: 1, d: { bw: 32, bh: 17, hr: 12, hx: -36, hy: -24, legs: 4, antler: 1 } },
   basilisk: { n: 'Basilisk', suf: ['gaze', 'crown', 'venom', 'coil'], m: { hp: 1.0, atk: 1.25, def: 1.0, spd: 0.9 }, part: ['Glare-Eye', 'atk'], sig: 'constrict', fl: 1, d: { bw: 36, bh: 11, hr: 12, hx: -38, hy: -20, legs: 0, tail: 2 } },
   yeti: { n: 'Yeti', suf: ['frost', 'fur', 'roar', 'fist'], m: { hp: 1.3, atk: 1.15, def: 1.0, spd: 0.7 }, part: ['Frost Fur', 'hp'], sig: 'groundpound', d: { bw: 25, bh: 30, hr: 13, hx: 0, hy: -42, legs: 2, arms: 1, thick: 1 } },
   cockatrice: { n: 'Cockatrice', suf: ['crow', 'stare', 'tail', 'wattle'], m: { hp: 0.9, atk: 1.2, def: 0.9, spd: 1.15 }, part: ['Wattle', 'atk'], sig: 'divebomb', fl: 1, d: { bw: 24, bh: 18, hr: 11, hx: -26, hy: -26, legs: 2, wing: 1, tail: 1, beak: 1 } },
   kappa: { n: 'Kappa', suf: ['dish', 'shell', 'web', 'bow'], m: { hp: 1.05, atk: 1.05, def: 1.2, spd: 0.85 }, part: ['Water Dish', 'def'], sig: 'shellslam', d: { bw: 30, bh: 23, hr: 10, hx: -34, hy: 4, legs: 6, horn: 1, shell: 1 } },
-  djinn: { n: 'Djinn', suf: ['smoke', 'wish', 'lamp', 'gust'], m: { hp: 0.85, atk: 1.3, def: 0.8, spd: 1.2 }, part: ['Lamp Smoke', 'spd'], sig: 'flicker', d: { bw: 22, bh: 22, hr: 0, legs: 0, float: 1, flame: 1 } },
+  djinn: { n: 'Djinn', suf: ['haze', 'wish', 'mirage', 'gust'], m: { hp: 0.85, atk: 1.3, def: 0.8, spd: 1.2 }, part: ['Lamp Smoke', 'spd'], sig: 'flicker', d: { bw: 22, bh: 22, hr: 0, legs: 0, float: 1, flame: 1 } },
   monkey: { n: 'Monkey', suf: ['tail', 'chatter', 'swing', 'grin'], m: { hp: 0.9, atk: 1.1, def: 0.85, spd: 1.3 }, part: ['Prehensile Tail', 'spd'], sig: 'hexjab', fl: 1, d: { bw: 17, bh: 22, hr: 15, hx: 0, hy: -34, legs: 2, wing: 1, horn: 1, tail: 1, arms: 1 } }
 };
 const PRE = {
@@ -567,7 +567,7 @@ function makeRelic(c, boost = 1, o = {}) {
   if (o.rar != null) rar = o.rar;
   const sr = rnd(), slot = o.slot || (sr < 0.5 ? 'ring' : sr < 0.76 ? 'body' : 'neck'), stat = rar === 3 ? 'atk' : st0;
   const base = { hp: 6 + c.lvl * 2.2, atk: 1.2 + c.lvl * 0.45, def: 1 + c.lvl * 0.4, spd: 1 + c.lvl * 0.35 }[stat];
-  const n = rar === 3 ? `${pick(LEGENDS)}, Oathforged ${pick(SLOT_NOUN[slot])}` : `${RAR_N[rar]} ${c.name} ${part} ${pick(SLOT_NOUN[slot])}`;
+  const n = rar === 3 ? `${pick(LEGENDS)}, Oathforged ${pick(SLOT_NOUN[slot])}` : `${RAR_N[rar]} ${c.name}${part.toLowerCase().split(/[ -]/).some(w => c.name.toLowerCase().indexOf(w) >= 0) ? '' : ' ' + part} ${pick(SLOT_NOUN[slot])}`;   // no 'Emberfang Fang Ring'
   return { n, slot, stat, val: Math.max(1, Math.round(base * RAR_MULT[rar] * boost * GEAR_MULT * kp('gearval'))), el: c.el, rar };
 }
 const relicValFor = (rel, o) => itemVal(rel, o, isHero(o));
@@ -1109,7 +1109,7 @@ function drawRoad(t) {
   P(() => { ctx.moveTo(0, hy); ctx.lineTo(70, hy - 26); ctx.lineTo(130, hy - 6); ctx.lineTo(205, hy - 40); ctx.lineTo(262, hy); ctx.moveTo(338, hy); ctx.lineTo(400, hy - 34); ctx.lineTo(470, hy - 8); ctx.lineTo(540, hy - 30); ctx.lineTo(600, hy); }, null, '#3d6273');
   const half = y => 5 + (y - hy) / (bot - hy) * 265;
   ctx.lineWidth = 3; P(() => { ctx.moveTo(hx - 5, hy); ctx.lineTo(hx - half(bot), bot); ctx.moveTo(hx + 5, hy); ctx.lineTo(hx + half(bot), bot); }, null, C.hi);
-  for (let k = 0; k < 9; k++) { const z = (k / 9 + t / 2600) % 1, p = z * z, y = hy + p * (bot - hy), len = 4 + p * 46; ctx.globalAlpha = clamp(z * 3, 0, 1) * 0.9; ctx.lineWidth = 1 + p * 6; P(() => { ctx.moveTo(hx, y); ctx.lineTo(hx, Math.min(bot, y + len)); }, null, C.gold); }
+  for (let k = 0; k < 9; k++) { const z = (k / 9 + t / 2600) % 1, p = z * z, y = hy + p * (bot - hy), len = 4 + p * 46; ctx.globalAlpha = clamp(z * 3, 0, 1) * 0.9; ctx.lineWidth = 1 + p * 6; if (y < 514) P(() => { ctx.moveTo(hx, y); ctx.lineTo(hx, Math.min(514, y + len)); }, null, C.gold); }   // the centre line stops above the tagline and stats
   ctx.globalAlpha = 1;
   roadCre.map(r => Object.assign(r, { z: (r.ph + t / 11000) % 1 })).sort((a, b) => a.z - b.z).forEach(r => {
     const p = r.z * r.z * r.z, y = hy + 6 + p * 300, size = 12 + p * 190, x = hx + r.side * (half(y) + 14 + p * 80);
@@ -1255,7 +1255,7 @@ SCR.title = {
     o.forEach((e, i) => { const y = 496 - (o.length - 1 - i) * (o.length > 4 ? 44 : 48), s = i === G.ui.i; hot(190, y - 22, 220, 44, () => { G.ui.i = i; key('E'); }); ctx.fillStyle = '#000'; ctx.fillRect(190, y - 20, 220, 40); box(190, y - 20, 220, 40, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.18 : 0); txt(e[0], 300, y, 20, s ? C.txt : C.dim, 'center', s); });
     const m = o[G.ui.i][1];
     txt(m === 'ngp' ? 'The Long Road: 100 Keepers in one walk, and what waits behind them.' : m === 'continue' ? `Walking ${G.run.walk || 1}: ${isNgp(G.run) ? 'Keeper' : 'Trial'} ${G.run.map} of ${runLen(G.run)}` : m === 'codex' ? 'Lore, alignments and every ability.' : m === 'keeps' ? `${Object.keys(G.meta.keeps || {}).length} of ${KEEPS.length} found.  Tithe Coins: ${G.meta.coin || 0}` : '"A journey of a thousand miles begins with a single step"', 300, 540, 16, m === 'normal' ? C.gold : C.dim, 'center');
-    if (G.meta.walks) txt(`Walkings ${G.meta.walks}   Sworn creatures ${(G.run && G.run.act.length ? G.run.act.length + G.run.stable.length : (G.meta.roster || []).length)}   Furthest Trial ${Math.max(G.meta.best || 0, G.run ? G.run.map : 0)}${(G.meta.bound || []).length || G.meta.done ? '   Last Keepers ' + (G.meta.bound || []).length + '/' + FINALS.length : ''}${G.meta.complete ? '   Remembrances ' + grem().length + '/' + GLOAM_MEMORY.length : ''}`, 300, 562, 14, C.dim, 'center');
+    if (G.meta.walks) txt(`Walks ${G.meta.walks}  Creatures ${(G.run && G.run.act.length ? G.run.act.length + G.run.stable.length : (G.meta.roster || []).length)}  Best Trial ${Math.max(G.meta.best || 0, G.run ? G.run.map : 0)}${(G.meta.bound || []).length || G.meta.done ? '  Keepers ' + (G.meta.bound || []).length + '/' + FINALS.length : ''}${G.meta.complete ? '  Remembered ' + grem().length + '/' + GLOAM_MEMORY.length : ''}`, 300, 562, 13, C.dim, 'center');
     hint('Up/Down choose    Pinch (Enter) select');
   },
   key(k) { const o = this.opts(); if (k === 'U') G.ui.i = (G.ui.i + o.length - 1) % o.length; if (k === 'D') G.ui.i = (G.ui.i + 1) % o.length; if (k === 'E') { const m = o[G.ui.i][1]; if (m === 'continue') { G.ui = { i: 0 }; G.scr = 'map'; } else if (m === 'codex') { G.ui = { page: 0, back: 'title' }; G.scr = 'codex'; } else if (m === 'keeps') { G.ui = { i: 0 }; G.scr = 'keeps'; } else newRun(m); } }
@@ -1280,7 +1280,7 @@ SCR.muster = {
     txt('The rest wait in your stable and can be swapped in from the party menu.', 300, 530, 15, C.dim, 'center');
     hint('Up/Down choose    Pinch (Enter) set out');
   },
-  key(k) { const run = G.run, n = run.stable.length; if (k === 'U') G.ui.i = (G.ui.i + n - 1) % n; if (k === 'D') G.ui.i = (G.ui.i + 1) % n; if (k === 'E') { run.act = run.stable.splice(G.ui.i, 1); save(); G.ui = { i: 0, toast: 'Choose a path. Down opens your party.' }; G.scr = 'map'; } }
+  key(k) { const run = G.run, n = run.stable.length; if (k === 'U') G.ui.i = (G.ui.i + n - 1) % n; if (k === 'D') G.ui.i = (G.ui.i + 1) % n; if (k === 'E') { run.act = run.stable.splice(G.ui.i, 1); save(); G.ui = { i: 0, toast: 'Choose a path.' }; G.scr = 'map'; } }
 };
 SCR.starter = {
   draw() {
@@ -1290,7 +1290,7 @@ SCR.starter = {
     known(c).forEach((id, i) => { const a = AB[id], y = 410 + i * 62; drawIcon(a, 60, y, 40, alColor(a.al, c)); txt(a.n + (a.heal ? '  (heals)' : '') + (c.eq.indexOf(i) >= 0 ? '' : '  - not equipped'), 92, y - 12, 18, alColor(a.al, c), 'left', true); wrap(a.d, 92, y + 10, 470, 16, C.dim, 19); });
     hint('Left/Right choose    Pinch (Enter) bind');
   },
-  key(k) { if (k === 'L') G.ui.i = (G.ui.i + 2) % 3; if (k === 'R') G.ui.i = (G.ui.i + 1) % 3; if (k === 'E') { G.run.act = [G.ui.picks[G.ui.i]]; save(); G.ui = { i: 0, toast: 'Choose a path. Down opens your party.' }; G.scr = 'map'; } }
+  key(k) { if (k === 'L') G.ui.i = (G.ui.i + 2) % 3; if (k === 'R') G.ui.i = (G.ui.i + 1) % 3; if (k === 'E') { G.run.act = [G.ui.picks[G.ui.i]]; save(); G.ui = { i: 0, toast: 'Choose a path.' }; G.scr = 'map'; } }
 };
 const NODE_GLYPH = { battle: '', elite: 'E', boss: 'K', event: '?', chest: 'C', shop: '$', rest: '+' };
 const NODE_COL = { event: '#c9a6ff', chest: C.gold, shop: C.good, rest: '#7fd6ff', elite: C.bad, boss: C.gold };
@@ -1319,7 +1319,7 @@ SCR.map = {
     const n = sel.n, way = nx_.length > 1 ? (G.ui.i === 0 ? 'LEFT path' : G.ui.i === nx_.length - 1 ? 'RIGHT path' : 'MIDDLE path') : 'Only path';
     txt(way, 20, 494, 16, C.hi, 'left', true);
     if (n.foes) { const f = n.foes[0]; drawCreature(f, 548, 512, 46, G.t); txt(`${n.type === 'boss' ? 'KEEPER ' : n.type === 'elite' ? 'Elite ' : ''}${f.name}${f.boss ? ' ' + f.title : ''}  Lv ${foeLvl(f)}`, 20, 518, 18, creColor(f), 'left', true); txt(`${EL[f.el].n} / ${SP[f.sp].n}${n.foes.length > 1 ? '   +' + (n.foes.length - 1) + ' more' : ''}`, 20, 544, 16, C.txt, 'left'); }
-    else { const d = { event: ['Unknown', 'Villagers, a Wardstone... or the Gloam.'], chest: ['Chest', 'Shards, maybe a relic. Maybe teeth.'], shop: ['Pedlar', 'Draughts, sigils and gear of random rarity.'], rest: ['Hearth', 'Rest: the whole party recovers 50% HP.'] }[n.type]; txt(d[0], 20, 518, 18, NODE_COL[n.type], 'left', true); txt(d[1], 20, 544, 16, C.txt, 'left'); }
+    else { const d = { event: ['Unknown', 'Villagers, a Wardstone... or the Gloam.'], chest: ['Chest', 'Shards, maybe gear. Maybe teeth.'], shop: ['Pedlar', 'Draughts, sigils and gear of random rarity.'], rest: ['Hearth', 'Rest: the whole party recovers 50% HP.'] }[n.type]; txt(d[0], 20, 518, 18, NODE_COL[n.type], 'left', true); txt(d[1], 20, 544, 16, C.txt, 'left'); }
     if (G.ui.toast) txt(G.ui.toast, 16, 46, 15, C.gold, 'left');
     hint('Left/Right path   Pinch travel   Down party   Up codex');
   },
@@ -1545,10 +1545,10 @@ SCR.gift = {
   tapAny: true,
   draw() {
     const i = G.ui.gift, k = KEEPS[i]; title('A Keepsake', C.gold);
-    if (k) { keepIcon(k, 1, 300, 170, 150); txt(k.n, 300, 284, 28, keepCol(k), 'center', true); wrap(k.d.replace('{v}', keepVal(i, 1)), 60, 330, 480, 19, C.txt, 27, 'center'); txt(`Keepsake ${Object.keys(G.meta.keeps).length} of ${KEEPS.length}. It is yours for good, on every walk.`, 300, 420, 15, C.dim, 'center'); }
+    if (k) { keepIcon(k, 1, 300, 170, 150); txt(k.n, 300, 284, 28, keepCol(k), 'center', true); wrap(k.d.replace('{v}', keepVal(i, 1)), 300, 330, 480, 19, C.txt, 27, 'center'); txt(`Keepsake ${Object.keys(G.meta.keeps).length} of ${KEEPS.length}. It is yours for good, on every walk.`, 300, 420, 15, C.dim, 'center'); }
     else { txt('You hold every keepsake there is.', 300, 220, 20, C.txt, 'center'); txt('The Road gives you 5 extra Tithe Coins instead.', 300, 256, 16, C.dim, 'center'); }
     txt(`+${COIN_PER_TRIAL + (k ? 0 : 5)} Tithe Coins   (you have ${G.meta.coin})`, 300, 470, 19, C.gold, 'center', true);
-    wrap('Tithe Coins raise a keepsake to tier II and III. They can only be spent from the title screen, before a walk begins.', 60, 506, 480, 14, C.dim, 20, 'center');
+    wrap('Tithe Coins raise a keepsake to tier II and III. They can only be spent from the title screen, before a walk begins.', 300, 506, 480, 14, C.dim, 20, 'center');
     hint('Pinch (Enter) continue');
   },
   key(k) { if (k === 'E') { G.scr = 'mapclear'; SCR.mapclear.key('E'); } }
@@ -1647,7 +1647,7 @@ SCR.codex = {
     const p = G.ui.page;
     if (p === 0) {
       title('Codex: Controls'); let y = 86;
-      ['MAP  Left/Right pick a path, pinch to travel. The panel shows what waits there. Down opens your party, Up opens this codex.', 'BATTLE  Up/Down fire your first companion\'s two equipped abilities. Left/Right fire your second companion\'s. On the Warden\'s turn: Up Strike, Left Bind, Right Draught, Down Guard. Pinch changes target.', 'BIND OR UNMAKE  Binding a weakened creature costs a sigil and adds it to your party. Unmaking it instead gives full XP, shards and a chance at its relic. Even a Keeper can be bound, but only when it is nearly spent, and never better than a 45% chance. The ten Last Keepers can be bound too, at 35% at best; a bound Last Keeper is 5% stronger than any other creature. Bind all ten and New Game+ opens: the Long Road, a hundred Keepers in one walk with the Gloam behind them. Beat the Gloam and it walks with you.', 'GEAR  The Warden and each creature wear two rings, a body piece and a neck piece. Change or remove them from the party menu (pinch a member). Spare pieces wait in the bag.', 'THE ROAD TAKES YOU  If the whole party falls, the walk is over and you begin again at Trial 1. Every creature you bound comes with you, back at level 1. Gear, draughts and shards are lost. A companion earns an Oath Mark for each Trial it clears at your side: +3% to its stats, kept forever.'].forEach(s => { y = wrap(s, 34, y, 532, 15, C.txt, 20) + 9; });
+      ['MAP  Left/Right pick a path, pinch to travel. The panel shows what waits there. Down opens your party, Up opens this codex.', 'BATTLE  Up/Down fire your first companion\'s two equipped abilities. Left/Right fire your second companion\'s. On the Warden\'s turn: Up Strike, Left Bind, Right Draught, Down Guard. Pinch changes target.', 'BIND OR UNMAKE  Binding a weakened creature costs a sigil and adds it to your party. Unmaking it instead gives full XP, shards and a chance at its gear. Even a Keeper can be bound, but only when it is nearly spent, and never better than a 45% chance. The ten Last Keepers can be bound too, at 35% at best; a bound Last Keeper is 5% stronger than any other creature. Bind all ten and New Game+ opens: the Long Road, a hundred Keepers in one walk with the Gloam behind them. Beat the Gloam and it walks with you.', 'GEAR  The Warden and each creature wear two rings, a body piece and a neck piece. Change or remove them from the party menu (pinch a member). Spare pieces wait in the bag.', 'THE ROAD TAKES YOU  If the whole party falls, the walk is over and you begin again at Trial 1. Every creature you bound comes with you, back at level 1. Gear, draughts and shards are lost. A companion earns an Oath Mark for each Trial it clears at your side: +3% to its stats, kept forever. Each Trial cleared also gives a permanent keepsake and 10 Tithe Coins.'].forEach(s => { y = wrap(s, 34, y, 532, 15, C.txt, 20) + 9; });
     } else if (p === 1) {
       title('Codex: Elements'); const cx = 300, cy = 250, R = 130;
       ELK.forEach((e, i) => { const a = -Math.PI / 2 + i * Math.PI * 2 / 5, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R, a2 = -Math.PI / 2 + (i + 1) * Math.PI * 2 / 5, x2 = cx + Math.cos(a2) * R, y2 = cy + Math.sin(a2) * R, dx = x2 - x, dy = y2 - y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L; ctx.lineWidth = 3; P(() => { ctx.moveTo(x + ux * 46, y + uy * 46); ctx.lineTo(x2 - ux * 46, y2 - uy * 46); ctx.lineTo(x2 - ux * 58 - uy * 8, y2 - uy * 58 + ux * 8); ctx.moveTo(x2 - ux * 46, y2 - uy * 46); ctx.lineTo(x2 - ux * 58 + uy * 8, y2 - uy * 58 - ux * 8); }, null, elc(e)); P(() => ell(x, y, 40, 22), elc(e), elc(e), 0.2); txt(EL[e].n, x, y, 18, elc(e), 'center', true); });
@@ -1672,7 +1672,7 @@ SCR.defeat = {
     const r = G.run, n = r.act.length + r.stable.length;
     title('The Road Takes You', C.bad);
     wrap(`Your party is broken on ${isNgp(r) ? 'level' : 'Trial'} ${r.map} of ${runLen(r)}, and the Gloam closes over the path.`, 50, 120, 500, 21, C.txt, 31);
-    wrap('You wake in Hollowmere with the taste of ash. The Road has taken back everything it lent you: every relic, every piece of gear, every draught and shard, every level you earned.', 50, 220, 500, 19, C.txt, 28);
+    wrap('You wake in Hollowmere with the taste of ash. The Road has taken back everything it lent you: every piece of gear, every draught and shard, every level you earned. Only your keepsakes and Tithe Coins stay.', 50, 220, 500, 19, C.txt, 28);
     wrap(`It could not take the oaths. All ${n} of your sworn creatures are waiting at the gate${r.caught ? ', ' + r.caught + ' of them new this walk' : ''}. They remember you, and their Oath Marks hold.`, 50, 370, 500, 19, C.gold, 28);
     hint('Pinch (Enter) return to the gate');
   },
@@ -1751,7 +1751,7 @@ function boot(canvas) {
   const frame = now => { const dt = Math.min(100, now - last); last = now; acc += dt; update(dt); if (acc >= 33) { acc = 0; draw(); } requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
 }
-if (typeof module !== 'undefined') module.exports = { KEEPS, kv, keepIcon, grantKeepsake, KEEP_COST, COIN_PER_TRIAL, genShop, gearOf, slotFor, itemScore, equip, unequip, makeRelic, GS, scnBand: () => scn.band, SCN, drawSceneRaw: (k, t, a) => { sA = a; ctx.save(); SCN[k](t); ctx.restore(); ctx.globalAlpha = 1; sA = 1; }, TRIALS, AB, EL, SP, FINALS, GLOAM, slots, save, load, genMap, enterNode, cstats, G, SCR, update, draw, key, boot, newRun, setCtx: c => { ctx = c; }, seed: s => { _s = s >>> 0; }, party, maxhp, nextNodes, known, alive };
+if (typeof module !== 'undefined') module.exports = { loadArt, KEEPS, kv, keepIcon, grantKeepsake, KEEP_COST, COIN_PER_TRIAL, genShop, gearOf, slotFor, itemScore, equip, unequip, makeRelic, GS, scnBand: () => scn.band, SCN, drawSceneRaw: (k, t, a) => { sA = a; ctx.save(); SCN[k](t); ctx.restore(); ctx.globalAlpha = 1; sA = 1; }, TRIALS, AB, EL, SP, FINALS, GLOAM, slots, save, load, genMap, enterNode, cstats, G, SCR, update, draw, key, boot, newRun, setCtx: c => { ctx = c; }, seed: s => { _s = s >>> 0; }, party, maxhp, nextNodes, known, alive };
 
 boot(document.getElementById('c'));
 document.getElementById('c').focus();
