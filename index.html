@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>Wardbound: The Tithe Road</title>
-<meta name="viewport" content="width=600, height=600, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Wardbound: a creature-binding roguelike for Meta Ray-Ban Display glasses. Arrow keys and Enter to play.">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAACL0lEQVRYhd2Xv2sUQRTHv3MqISL+KESSgJyQELEwylklElJYWsQmREJAIWBKJVimEcSgbBMQJBHBTkyTfyAQsFCwsLYS60CMiEQj+kmRd7psZvd25+YU/MLj5t68ed/vvH0zeye1AWAUGG0nRwhpAkzZeA1Ys/EUkFTNVwvQcFZSAnTb+pqNE5uLLwBoACtAXdKCpFOSJiR9MJsw3wJQt9hGwOZyBQwBm8AGMALMmpjmfN18IxazCQxFE2Ak/cBbYB5wwDTw0mzafPMW0x+TeBFYB+4DA/rTiFkkNjdgsevAYgwBM8AbYAd4APQCvzwCfgI9FrNja2Yi1OC3kC6gBgx7yJsYtpiuaMQeIb22W28FOkacEfHII+BhSC4XKMBJmpQ0bq5VSS+cc4Tk+6cIqoD2qjAuadC+vnfOrcaT1Zr8PPAd+Gj2A7j4t8gP2m0HcNkM4B1wqGq+kLfhXUmXbLxtJkkXJM0F5CsPYBDYTh29e2ZNfAPOdYq8BrzKnP1mD6TxGjjQCQF3PJdPugfSuB2b/AzwxUPUMMvia9lXcssmtFtvSdKRCpoPS1q2te0JkDQr6UrOXLeZD2OSbpXInw+gD/jkKXFRE6bxGThdxNGqAk8lHS+Yf26Wh6OSnpV5FPsA3CzYWasmzOJGVfIe+2UbS8AW0OfjynsEjyWdqFy2fByT9KSUAOC6pGslExedgiyuApNZ577mAOYknSyZdMs+ixo1jQ3nXOX/j/83dgGjo1JvQrfNxQAAAABJRU5ErkJggg==">
 <meta name="mrbd-web-app-capable" content="yes">
 <style>
-/* Meta Ray-Ban Display web app: fixed 600x600 additive display, black is transparent. */
-html{background:#000}
-body{margin:0 auto;width:600px;height:600px;overflow:hidden;background:#000;color:#f2fbff;font-family:sans-serif}
-canvas{display:block;width:600px;height:600px;outline:none;touch-action:none}
+/* Meta Ray-Ban Display web app. The display is additive: black is unlit, so the page stays black and only the game adds light.
+   The game is drawn on a 600x600 canvas and scaled to whatever square the viewport allows, so it is never cut off. */
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;color:#f2fbff;font-family:"Noto Sans",sans-serif}
+canvas{display:block;width:min(100vw,100vh);height:min(100vw,100vh);outline:none}
 </style>
 </head>
 <body>
@@ -986,9 +989,9 @@ function rollEvent(sel) {
 /* ====================== rendering ====================== */
 let ctx = null;
 let ink = null; // while a screen draws, the vertical extent of everything it puts down
-function txt(s, x, y, size = 18, col = C.txt, align = 'left', bold = false) { if (ink) ink.push([y - size * 0.75, y + size * 0.75]); ctx.font = `${bold ? '700 ' : ''}${size}px sans-serif`; ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); }
+function txt(s, x, y, size = 18, col = C.txt, align = 'left', bold = false) { if (ink) ink.push([y - size * 0.75, y + size * 0.75]); ctx.font = `${bold ? '700 ' : ''}${size}px "Noto Sans", sans-serif`; ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); }
 function wrap(s, x, y, maxw, size = 18, col = C.txt, lh, align = 'left') {
-  lh = lh || Math.round(size * 1.35); ctx.font = `${size}px sans-serif`;
+  lh = lh || Math.round(size * 1.35); ctx.font = `${size}px "Noto Sans", sans-serif`;
   const words = String(s).split(' '); let line = '';
   for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxw && line) { txt(line, x, y, size, col, align); y += lh; line = w; } else line = t; }
   if (line) { txt(line, x, y, size, col, align); y += lh; }
@@ -1019,7 +1022,7 @@ function drawCreature(c, x, y, size, t, o = {}) {
   if (artImg.cre && (!c.ks || artImg[c.ks] || artImg.hero)) {
     const dd = AR[c.ar].d, kk = size / 100 * c.g.sc * (c.gloam ? 1.3 : c.boss ? 1.45 : c.keeper ? 1.12 : 1), c1 = o.flash ? '#ffffff' : creColor(c), c2 = o.flash ? '#ffffff' : secColor(c);
     const img = c.ks ? (artImg[c.ks] ? tinted(c.id + 'K' + c.el + (o.flash ? 'F' : ''), c.ks, c.ki, c1, c2) : tinted(c.id + 'K' + (o.flash ? 'F' : ''), 'hero', 1, c1, c2)) : tinted(c.id + (o.flash ? 'F' : ''), 'cre', ARK.indexOf(c.ar), c1, c2);
-    drawSprite(img, x, y, kk, Math.sin(t / 380 + c.g.sh) * (dd.float ? 6 : 2) * kk, !o.flip !== !!(!c.ks && AR[c.ar].fl), SP[c.sp].c); return;   // wild creatures face left; your own face right, like the Warden
+    drawSprite(img, x, y, kk, (REDUCED ? 0 : Math.sin(t / 380 + c.g.sh)) * (dd.float ? 6 : 2) * kk, !o.flip !== !!(!c.ks && AR[c.ar].fl), SP[c.sp].c); return;   // wild creatures face left; your own face right, like the Warden
   }
   const d = AR[c.ar].d, col = o.flash ? '#ffffff' : creColor(c), sec = o.flash ? '#ffffff' : secColor(c);
   const k = size / 100 * c.g.sc * (c.boss ? 1.2 : 1), ph = c.g.sh, bob = Math.sin(t / 380 + ph) * (d.float ? 6 : 2), by = d.float ? 0 : 8;
@@ -1152,7 +1155,7 @@ const S = {
   tree(x, y, s, col = elc('verdant')) { sL([x, y, x, y - 26 * s], '#b98a5a', 4 * s); for (let j = 0; j < 3; j++) { const b = y - 20 * s - j * 26 * s, w = (34 - j * 8) * s; sL([x - w, b, x, b - 40 * s, x + w, b], col, 2, 0.9, true); } },
   house(x, y, s, t, lit = 1) { sL([x - 34 * s, y, x - 34 * s, y - 40 * s, x + 34 * s, y - 40 * s, x + 34 * s, y], C.dim, 2); sL([x - 42 * s, y - 38 * s, x, y - 74 * s, x + 42 * s, y - 38 * s], C.dim, 2, 1, true); sL([x - 8 * s, y, x - 8 * s, y - 22 * s, x + 8 * s, y - 22 * s, x + 8 * s, y], C.dim, 2); if (lit) { const p = [x + 14 * s, y - 14 * s, x + 14 * s, y - 28 * s, x + 28 * s, y - 28 * s, x + 28 * s, y - 14 * s]; sF(p, C.gold, 0.45 + 0.15 * Math.sin(t / 210 + x)); sL(p, C.gold, 1.5, 1, true); } },
   arch(x, y, w, h, col = C.gold, k = 1) { sL([x - w, y, x - w, y - h], col, 4, k); sL([x + w, y, x + w, y - h], col, 4, k); ctx.globalAlpha = sA * k; ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y - h, w, Math.PI, 0); ctx.stroke(); sL([x - w - 10, y, x - w + 10, y], col, 4, k); sL([x + w - 10, y, x + w + 10, y], col, 4, k); },
-  stone(x, y, s, t, lit, col = C.hi) { const p = [x - 22 * s, y, x - 26 * s, y - 70 * s, x - 10 * s, y - 108 * s, x + 14 * s, y - 104 * s, x + 26 * s, y - 60 * s, x + 20 * s, y]; sF(p, lit ? col : C.dim, lit ? 0.18 : 0.08); sL(p, lit ? col : C.dim, 2.5, 1, true); sL([x - 6 * s, y - 80 * s, x + 6 * s, y - 62 * s, x - 6 * s, y - 46 * s, x + 6 * s, y - 30 * s], lit ? '#ffffff' : '#36505e', 2, lit ? 0.7 + 0.3 * Math.sin(t / 300) : 0.8); if (lit) for (let i = 0; i < 3; i++) { const z = (t / 2400 + i / 3) % 1; sC(x, y - 60 * s, (40 + z * 110) * s, col, (1 - z) * 0.7); } },
+  stone(x, y, s, t, lit, col = C.hi) { const p = [x - 22 * s, y, x - 26 * s, y - 70 * s, x - 10 * s, y - 108 * s, x + 14 * s, y - 104 * s, x + 26 * s, y - 60 * s, x + 20 * s, y]; sF(p, lit ? col : C.dim, lit ? 0.18 : 0.08); sL(p, lit ? col : C.dim, 2.5, 1, true); sL([x - 6 * s, y - 80 * s, x + 6 * s, y - 62 * s, x - 6 * s, y - 46 * s, x + 6 * s, y - 30 * s], lit ? '#ffffff' : '#4d7082', 2, lit ? 0.7 + 0.3 * Math.sin(t / 300) : 0.8); if (lit) for (let i = 0; i < 3; i++) { const z = (t / 2400 + i / 3) % 1; sC(x, y - 60 * s, (40 + z * 110) * s, col, (1 - z) * 0.7); } },
   well(x, y, s, col, t, i = 0) { sC(x, y, 34 * s, col, 1, 0.14, 11 * s); sC(x, y, 22 * s, col, 0.6, 0.2, 6 * s); for (let j = 0; j < 4; j++) { const z = (t / 2200 + sh(j + i * 5)) % 1; sC(x + (sh(j + i) - 0.5) * 40 * s, y - z * 90 * s, 2, col, 0, 1 - z); } },
   crystal(x, y, s, t, col = C.gold) { y += Math.sin(t / 700) * 5; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + t / 5200; sL([x + Math.cos(a) * 46 * s, y + Math.sin(a) * 46 * s, x + Math.cos(a) * (70 + (i % 2) * 22) * s, y + Math.sin(a) * (70 + (i % 2) * 22) * s], col, 2, 0.55); } const p = [x, y - 40 * s, x + 22 * s, y - 8 * s, x + 12 * s, y + 34 * s, x - 14 * s, y + 30 * s, x - 22 * s, y - 6 * s]; sF(p, col, 0.2); sL(p, col, 2.5, 1, true); sL([x, y - 40 * s, x - 2 * s, y - 4 * s, x + 12 * s, y + 34 * s], col, 1.5, 0.7); sL([x - 22 * s, y - 6 * s, x - 2 * s, y - 4 * s, x + 22 * s, y - 8 * s], col, 1.5, 0.7); },
   chest(x, y, s, t, open = 1) { sL([x - 46 * s, y, x - 46 * s, y - 36 * s, x + 46 * s, y - 36 * s, x + 46 * s, y], '#b98a5a', 3, 1, true); sL([x - 46 * s, y - 18 * s, x + 46 * s, y - 18 * s], '#b98a5a', 2, 0.7); sC(x, y - 20 * s, 6 * s, C.gold, 1, 0.4); const ly = open ? y - 78 * s : y - 58 * s; sL([x - 46 * s, y - 36 * s, x - 40 * s, ly, x + 40 * s, ly, x + 46 * s, y - 36 * s], '#b98a5a', 3); if (open) { sC(x, y - 40 * s, 30 * s, C.gold, 0, 0.3 + 0.1 * Math.sin(t / 240), 8 * s); for (let i = 0; i < 6; i++) { const z = (t / 1500 + sh(i)) % 1; sC(x + (sh(i + 2) - 0.5) * 70 * s, y - 44 * s - z * 110 * s, 2, C.gold, 0, 1 - z); } } },
@@ -1190,16 +1193,16 @@ const SCN = {
   fire(t) { S.party(t, GY, 60, 196, [398, 462]); S.stars(t, 20, 350); S.moon(90, 395); S.ground(); S.tree(70, GY, 1.2); S.tree(130, GY, 0.8); S.tree(535, GY, 1.3); S.fire(300, GY, 1.25, t); },
   village(t) { S.party(t, GY, 54, 400, [452, 280]); S.sun(470, GY - 30, 28, t); S.hills(GY - 30, '#3d6273', 4); S.ground(); S.grass(t, elc('verdant'), 10); S.house(105, GY, 1, t); S.house(215, GY, 0.8, t); S.house(510, GY, 0.95, t); S.figure(336, GY, 0.85, C.good); sL([350, GY - 30, 364, GY - 34, 378, GY - 30], C.gold, 3); sC(364, GY - 38, 6, C.gold, 1, 0.5); },
   ambush(t) { S.party(t, GY, 52, 300, [246, 354]); S.stars(t, 12, 330); S.ground(); S.hedge(GY); for (let i = 0; i < 9; i++) S.eyes(50 + i * 62 + sh(i) * 20, GY - 22 - sh(i + 4) * 34, i % 3 ? C.bad : elc('storm'), t, i, 0.9 + sh(i) * 0.4); const z = (t / 900) % 1; sL([300, GY - 96 - z * 6, 300, GY - 126 - z * 6], C.bad, 5, 1 - z * 0.6); sC(300, GY - 84, 3.5, C.bad, 0, 1 - z * 0.6); },
-  hex(t) { S.stars(t, 10, 330); const x = 300, y = GY - 62; for (let r = 0; r < 3; r++) { ctx.globalAlpha = sA * (0.9 - r * 0.2); ctx.strokeStyle = SP.umbral.c; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 34 + r * 24, t / (1400 + r * 500) * (r % 2 ? -1 : 1), t / (1400 + r * 500) * (r % 2 ? -1 : 1) + Math.PI * 1.6); ctx.stroke(); } for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 - t / 3000; sL([x + Math.cos(a) * 60, y + Math.sin(a) * 60, x + Math.cos(a + 2.1) * 60, y + Math.sin(a + 2.1) * 60], SP.umbral.c, 1.5, 0.6); } sC(x, y, 22, C.bad, 1, 0.12, 11); sC(x, y, 6 + Math.sin(t / 300) * 2, C.bad, 0, 0.9); S.motes(t, 10, SP.umbral.c, 150, 450, GY - 160, GY, 3000); S.ground('#36505e'); },
+  hex(t) { S.stars(t, 10, 330); const x = 300, y = GY - 62; for (let r = 0; r < 3; r++) { ctx.globalAlpha = sA * (0.9 - r * 0.2); ctx.strokeStyle = SP.umbral.c; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 34 + r * 24, t / (1400 + r * 500) * (r % 2 ? -1 : 1), t / (1400 + r * 500) * (r % 2 ? -1 : 1) + Math.PI * 1.6); ctx.stroke(); } for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 - t / 3000; sL([x + Math.cos(a) * 60, y + Math.sin(a) * 60, x + Math.cos(a + 2.1) * 60, y + Math.sin(a + 2.1) * 60], SP.umbral.c, 1.5, 0.6); } sC(x, y, 22, C.bad, 1, 0.12, 11); sC(x, y, 6 + Math.sin(t / 300) * 2, C.bad, 0, 0.9); S.motes(t, 10, SP.umbral.c, 150, 450, GY - 160, GY, 3000); S.ground('#4d7082'); },
   toll(t) { S.party(t, GY, 50, 112, [60, 164]); S.stars(t, 14, 340); S.ground(); sL([200, GY, 200, GY - 60], '#b98a5a', 5); sL([196, GY - 50, 420, GY - 62], C.bad, 5); sL([420, GY, 420, GY - 70], '#b98a5a', 5); for (let i = 0; i < 5; i++) sL([232 + i * 40, GY - 49 - i * 2.2, 252 + i * 40, GY - 56 - i * 2.2], '#ffffff', 5, 0.7); S.figure(540, GY, 1, C.dim, 1); sC(476, GY - 16, 12, C.gold, 1, 0.3, 12); sC(496, GY - 8, 9, C.gold, 1, 0.3, 9); sC(470 + Math.sin(t / 500) * 2, GY - 44 - Math.abs(Math.sin(t / 420)) * 16, 6, C.gold, 1, 0.5); },
   rockfall(t) { sL([0, 330, 120, 350, 170, 420, 150, GY], C.dim, 2.5); sL([600, 340, 470, 372, 440, 440, 462, GY], C.dim, 2.5); S.ground(); for (let i = 0; i < 7; i++) { const z = (t / 1300 + sh(i)) % 1, x = 190 + sh(i + 2) * 230, y = 350 + z * z * 150, r = 7 + sh(i + 8) * 12, a = t / 300 + i; sL([x + Math.cos(a) * r, y + Math.sin(a) * r, x + Math.cos(a + 1.4) * r, y + Math.sin(a + 1.4) * r, x + Math.cos(a + 2.9) * r, y + Math.sin(a + 2.9) * r, x + Math.cos(a + 4.4) * r, y + Math.sin(a + 4.4) * r], elc('stone'), 2, 1 - z * 0.4, true); } for (let i = 0; i < 5; i++) sC(215 + i * 44, GY - 9 - sh(i) * 6, 13 + sh(i + 3) * 8, elc('stone'), 0.9, 0.12, 10); },
   wardstone(t) { S.party(t, GY, 56, 176, [118, 424]); S.stars(t, 18, 340); S.ground(); S.grass(t, C.hi, 12); S.stone(300, GY, 1.15, t, 1); },
-  chest(t) { S.party(t, GY, 52, 158, [104, 448]); sL([60, GY, 90, 380, 220, 345, 380, 345, 510, 380, 540, GY], '#36505e', 2.5); S.ground(); S.chest(300, GY, 1.3, t); },
-  stall(t) { S.party(t, GY, 54, 280, [224, 168]); S.ground('#36505e'); S.stall(470, GY, 0.95, t); S.figure(470, GY - 38, 0.7, C.dim); },
+  chest(t) { S.party(t, GY, 52, 158, [104, 448]); sL([60, GY, 90, 380, 220, 345, 380, 345, 510, 380, 540, GY], '#4d7082', 2.5); S.ground(); S.chest(300, GY, 1.3, t); },
+  stall(t) { S.party(t, GY, 54, 280, [224, 168]); S.ground('#4d7082'); S.stall(470, GY, 0.95, t); S.figure(470, GY - 38, 0.7, C.dim); },
   victory(t) { S.party(t, GY, 54, 430, [374, 486]); S.sun(300, GY - 14, 30, t); S.hills(GY - 14, '#3d6273', 5); S.ground(); S.grass(t); S.motes(t, 14, i => ELC()[i % 5], 60, 540, 350, GY, 3200); sL([110, GY, 110, GY - 96], C.dim, 3); const w = Math.sin(t / 400) * 6; sF([110, GY - 96, 160, GY - 88 + w, 110, GY - 66], C.hi, 0.3); sL([110, GY - 96, 160, GY - 88 + w, 110, GY - 66], C.hi, 2); },
-  shard(t) { S.party(t, GY, 50, 130, [76, 472]); S.stars(t, 16, 340); S.ground(); S.arch(300, GY, 90, 70, '#36505e'); S.crystal(300, GY - 84, 1, t); sL([230, GY, 250, GY - 10, 350, GY - 10, 370, GY], C.dim, 2); },
+  shard(t) { S.party(t, GY, 50, 130, [76, 472]); S.stars(t, 16, 340); S.ground(); S.arch(300, GY, 90, 70, '#4d7082'); S.crystal(300, GY - 84, 1, t); sL([230, GY, 250, GY - 10, 350, GY - 10, 370, GY], C.dim, 2); },
   gloammem(t) { S.party(t, GY, 46, 108, [60, 156]); S.stars(t, 12, 330); S.ground(); S.gloam(300, GY, 0.95, t); S.crystal(300, GY - 190, 0.5, t, ELC()[Math.floor(t / 1900) % 5]); S.motes(t, 12, i => ELC()[i % 5], 150, 450, 330, GY - 120, 3400); },
-  keepgate(t) { S.arch(300, 300, 122, 92, C.gold, 0.55); sL([150, 300, 450, 300], '#36505e', 2, 0.9); sL([128, 310, 472, 310], '#36505e', 2, 0.9); const fl = x => { sL([x, 300, x, 210], C.dim, 3); const h = 22 + Math.sin(t / 110 + x) * 5; sF([x - 8, 208, x, 208 - h, x + 8, 208], C.gold, 0.5); sL([x - 8, 208, x, 208 - h, x + 8, 208], C.bad, 2, 1, true); }; fl(100); fl(500); },
+  keepgate(t) { S.arch(300, 300, 122, 92, C.gold, 0.55); sL([150, 300, 450, 300], '#4d7082', 2, 0.9); sL([128, 310, 472, 310], '#4d7082', 2, 0.9); const fl = x => { sL([x, 300, x, 210], C.dim, 3); const h = 22 + Math.sin(t / 110 + x) * 5; sF([x - 8, 208, x, 208 - h, x + 8, 208], C.gold, 0.5); sL([x - 8, 208, x, 208 - h, x + 8, 208], C.bad, 2, 1, true); }; fl(100); fl(500); },
   fallen(t) { S.party(t, GY, 46, null, [196, 404]); S.stars(t, 26, 380); S.moon(470, 400); S.ground(); S.grass(t, C.dim, 18); sL([300, GY, 292, GY - 96], C.dim, 3); sC(292, GY - 102, 6, C.gold, 0.7, 0.12 + 0.1 * Math.sin(t / 900)); sC(300, GY + 2, 40, C.dim, 0.7, 0, 8); S.motes(t, 6, C.bad, 270, 330, GY - 70, GY, 3600); },
   maelis(t) { S.party(t, GY, 50, 140, [88, 192]); S.stars(t, 14, 340); S.ground(); S.arch(300, GY, 80, 96, C.gold); S.figure(300, GY, 1.15, C.gold, 1); S.well(300, GY - 150, 0.7, C.hi, t); S.hound(400, GY, 1.2, elc('stone')); },
   well(t) { S.party(t, GY, 50, 446, [498, 548]); S.stars(t, 14, 340); S.ground(); S.well(300, GY - 6, 2.2, C.hi, t); S.figure(180, GY, 1, C.good); sL([196, GY - 44, 232, GY - 50], C.good, 2.5); },
@@ -1223,8 +1226,9 @@ function sceneKey() {
   if (s === 'ending') return (u.tru ? ['gloamstops', 'rollcall', 'hillside', 'wardlit', 'gloamhill'] : u.gl ? ['keepgate', 'gloamhill', 'gate', 'colors', 'colors'] : ['maelis', 'well', 'rollcall', 'wardlit'])[u.page] || 'wardlit';
   return null;
 }
+const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;   // system setting: no idle bobbing, no scene fades
 let scn = { k: null, t0: 0, band: null };
-function sceneReveal() { const k = sceneKey(); if (k !== scn.k) scn = { k, t0: G.t, band: null }; if (!k) return -1; return clamp((G.t - scn.t0 - SCENE_SHOW) / SCENE_FADE, 0, 1); }
+function sceneReveal() { const k = sceneKey(); if (k !== scn.k) scn = { k, t0: G.t, band: null }; if (!k) return -1; return REDUCED ? 1 : clamp((G.t - scn.t0 - SCENE_SHOW) / SCENE_FADE, 0, 1); }
 /* The tallest stretch of the screen that the text, boxes and creature art leave empty. */
 function freeBand(list) {
   const lo = 62, hi = 572, iv = list.map(a => [Math.max(lo, a[0] - 8), Math.min(hi, a[1] + 8)]).filter(a => a[1] > a[0]).sort((a, b) => a[0] - b[0]);
@@ -1243,7 +1247,7 @@ function drawScene(a, alone) {
     if (s >= SCENE_MIN) { ctx.beginPath(); ctx.rect(0, b[0], 600, h); ctx.clip(); ctx.translate(300 * (1 - s), b[1] - SCENE_BOT * s - (h - (SCENE_BOT - SCENE_TOP) * s) / 2); ctx.scale(s, s); }
     else if (!alone) { ctx.restore(); sA = 1; return; }
   }
-  SCN[scn.k](G.t); ctx.restore(); ctx.globalAlpha = 1; sA = 1;
+  SCN[scn.k](REDUCED ? 0 : G.t); ctx.restore(); ctx.globalAlpha = 1; sA = 1;
 }
 function pickRow(i) { return () => { if (G.ui.i === i) key('E'); else G.ui.i = i; }; }
 const SCR = {};
@@ -1251,10 +1255,10 @@ SCR.title = {
   opts() { const o = []; if (G.run && G.run.act.length) o.push(['Continue', 'continue']); o.push([G.meta.walks ? 'Walk Again' : 'New Journey', 'normal']); if (allBound() || G.meta.complete) o.push(['New Game+', 'ngp']); if (Object.keys(G.meta.keeps || {}).length) o.push(['Keepsakes', 'keeps']); o.push(['Codex', 'codex']); return o; },
   draw() {
     if (G.ui.gl === undefined) G.ui.gl = Math.random() < GLOAM_SIGHTING || (typeof location !== 'undefined' && location.hash === '#gloam');
-    drawRoad(G.t);
+    drawRoad(REDUCED ? 0 : G.t);
     txt('WARDBOUND', 300, 46, 54, C.hi, 'center', true); txt('The Tithe Road', 300, 86, 20, C.gold, 'center');
     const o = this.opts(); G.ui.i = clamp(G.ui.i, 0, o.length - 1);
-    o.forEach((e, i) => { const y = 496 - (o.length - 1 - i) * (o.length > 4 ? 44 : 48), s = i === G.ui.i; hot(190, y - 22, 220, 44, () => { G.ui.i = i; key('E'); }); ctx.fillStyle = '#000'; ctx.fillRect(190, y - 20, 220, 40); box(190, y - 20, 220, 40, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.18 : 0); txt(e[0], 300, y, 20, s ? C.txt : C.dim, 'center', s); });
+    o.forEach((e, i) => { const y = 496 - (o.length - 1 - i) * (o.length > 4 ? 44 : 48), s = i === G.ui.i; hot(190, y - 22, 220, 44, () => { G.ui.i = i; key('E'); }); ctx.fillStyle = '#000'; ctx.fillRect(190, y - 20, 220, 40); box(190, y - 20, 220, 40, s ? C.hi : '#4d7082', s ? 3 : 2, s ? 0.18 : 0); txt(e[0], 300, y, 20, s ? C.txt : C.dim, 'center', s); });
     const m = o[G.ui.i][1];
     txt(m === 'ngp' ? 'The Long Road: 100 Keepers in one walk, and what waits behind them.' : m === 'continue' ? `Walking ${G.run.walk || 1}: ${isNgp(G.run) ? 'Keeper' : 'Trial'} ${G.run.map} of ${runLen(G.run)}` : m === 'codex' ? 'Lore, alignments and every ability.' : m === 'keeps' ? `${Object.keys(G.meta.keeps || {}).length} of ${KEEPS.length} found.  Tithe Coins: ${G.meta.coin || 0}` : '"A journey of a thousand miles begins with a single step"', 300, 540, 16, m === 'normal' ? C.gold : C.dim, 'center');
     if (G.meta.walks) txt(`Walks ${G.meta.walks}  Creatures ${(G.run && G.run.act.length ? G.run.act.length + G.run.stable.length : (G.meta.roster || []).length)}  Best Trial ${Math.max(G.meta.best || 0, G.run ? G.run.map : 0)}${(G.meta.bound || []).length || G.meta.done ? '  Keepers ' + (G.meta.bound || []).length + '/' + FINALS.length : ''}${G.meta.complete ? '  Remembered ' + grem().length + '/' + GLOAM_MEMORY.length : ''}`, 300, 562, 13, C.dim, 'center');
@@ -1277,7 +1281,7 @@ SCR.muster = {
     const run = G.run, ls = run.stable; title('Who walks with you?'); G.ui.i = clamp(G.ui.i, 0, ls.length - 1);
     txt(`${isNgp(run) ? 'The first stretch' : 'Trial 1'} holds: ${run.arch.map(a => AR[a].pl || AR[a].n + 's').join(' / ')}`, 300, 72, 16, C.gold, 'center');
     const first = clamp(G.ui.i - 3, 0, Math.max(0, ls.length - 6));
-    ls.slice(first, first + 6).forEach((c, j) => { const i = first + j, y = 122 + j * 62, s = i === G.ui.i; hot(20, y - 27, 560, 56, pickRow(i)); box(20, y - 27, 560, 56, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.1 : 0); drawCreature(c, 54, y - 2, 42, G.t, { flip: true }); txt(c.name, 90, y - 11, 18, creColor(c), 'left', true); txt(`${EL[c.el].n} ${AR[c.ar].n} / ${SP[c.sp].n}`, 90, y + 12, 15, C.dim, 'left'); txt(known(c).map(id => AB[id].n).join(', '), 566, y - 11, 14, C.txt, 'right'); txt(c.marks ? `Oath Marks ${c.marks}  (+${Math.round(c.marks * MARK_BONUS * 100)}%)` : TR[c.tr].n, 566, y + 12, 14, c.marks ? C.gold : C.dim, 'right'); });
+    ls.slice(first, first + 6).forEach((c, j) => { const i = first + j, y = 122 + j * 62, s = i === G.ui.i; hot(20, y - 27, 560, 56, pickRow(i)); box(20, y - 27, 560, 56, s ? C.hi : '#4d7082', s ? 3 : 2, s ? 0.1 : 0); drawCreature(c, 54, y - 2, 42, G.t, { flip: true }); txt(c.name, 90, y - 11, 18, creColor(c), 'left', true); txt(`${EL[c.el].n} ${AR[c.ar].n} / ${SP[c.sp].n}`, 90, y + 12, 15, C.dim, 'left'); txt(known(c).map(id => AB[id].n).join(', '), 566, y - 11, 14, C.txt, 'right'); txt(c.marks ? `Oath Marks ${c.marks}  (+${Math.round(c.marks * MARK_BONUS * 100)}%)` : TR[c.tr].n, 566, y + 12, 14, c.marks ? C.gold : C.dim, 'right'); });
     txt(`${G.ui.i + 1} of ${ls.length} sworn creatures. ${ls.some(c => c.gloam) ? 'All but the Gloam return at level 1.' : 'All of them return at level 1.'}`, 300, 506, 15, C.dim, 'center');
     txt('The rest wait in your stable and can be swapped in from the party menu.', 300, 530, 15, C.dim, 'center');
     hint('Up/Down choose    Pinch (Enter) set out');
@@ -1287,7 +1291,7 @@ SCR.muster = {
 SCR.starter = {
   draw() {
     title('Choose who walks with you');
-    G.ui.picks.forEach((c, i) => { const x = 110 + i * 190, s = i === G.ui.i; hot(x - 85, 80, 170, 250, pickRow(i)); box(x - 85, 80, 170, 250, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.1 : 0); drawCreature(c, x, 170, s ? 105 : 85, G.t); txt(c.name, x, 262, 19, creColor(c), 'center', true); txt(EL[c.el].n, x, 288, 16, elc(c.el), 'center'); txt(SP[c.sp].n, x, 310, 16, SP[c.sp].c, 'center'); });
+    G.ui.picks.forEach((c, i) => { const x = 110 + i * 190, s = i === G.ui.i; hot(x - 85, 80, 170, 250, pickRow(i)); box(x - 85, 80, 170, 250, s ? C.hi : '#4d7082', s ? 3 : 2, s ? 0.1 : 0); drawCreature(c, x, 170, s ? 105 : 85, G.t); txt(c.name, x, 262, 19, creColor(c), 'center', true); txt(EL[c.el].n, x, 288, 16, elc(c.el), 'center'); txt(SP[c.sp].n, x, 310, 16, SP[c.sp].c, 'center'); });
     const c = G.ui.picks[G.ui.i]; txt(`${AR[c.ar].n}  -  ${TR[c.tr].n}: ${TR[c.tr].d}`, 300, 362, 17, C.txt, 'center');
     known(c).forEach((id, i) => { const a = AB[id], y = 410 + i * 62; drawIcon(a, 60, y, 40, alColor(a.al, c)); txt(a.n + (a.heal ? '  (heals)' : '') + (c.eq.indexOf(i) >= 0 ? '' : '  - not equipped'), 92, y - 12, 18, alColor(a.al, c), 'left', true); wrap(a.d, 92, y + 10, 470, 16, C.dim, 19); });
     hint('Left/Right choose    Pinch (Enter) bind');
@@ -1303,7 +1307,7 @@ SCR.map = {
     const ny = l => bot - (l + 1) * rh, nx = (l, i) => { const w = l >= N ? 1 : mp.layers[l].length; return 300 + (i - (w - 1) / 2) * (w > 3 ? 130 : 150); };
     const nx_ = nextNodes(); G.ui.i = clamp(G.ui.i || 0, 0, nx_.length - 1); const sel = nx_[G.ui.i];
     ctx.lineWidth = 2;
-    for (let l = 0; l < N; l++) mp.layers[l].forEach((n, i) => { (l === N - 1 ? [0] : n.edges).forEach(e => { const on = mp.pos.l === l && mp.pos.i === i; ctx.strokeStyle = on ? (sel.i === e ? C.hi : '#5f8597') : '#2b3f4a'; ctx.lineWidth = on && sel.i === e ? 3 : 2; ctx.beginPath(); ctx.moveTo(nx(l, i), ny(l)); ctx.lineTo(nx(l + 1, e), ny(l + 1)); ctx.stroke(); }); });
+    for (let l = 0; l < N; l++) mp.layers[l].forEach((n, i) => { (l === N - 1 ? [0] : n.edges).forEach(e => { const on = mp.pos.l === l && mp.pos.i === i; ctx.strokeStyle = on ? (sel.i === e ? C.hi : '#5f8597') : '#3f5b69'; ctx.lineWidth = on && sel.i === e ? 3 : 2; ctx.beginPath(); ctx.moveTo(nx(l, i), ny(l)); ctx.lineTo(nx(l + 1, e), ny(l + 1)); ctx.stroke(); }); });
     if (mp.pos.l === -1) mp.layers[0].forEach((n, i) => { ctx.strokeStyle = sel.i === i ? C.hi : '#5f8597'; ctx.lineWidth = sel.i === i ? 3 : 2; ctx.beginPath(); ctx.moveTo(300, bot + 4); ctx.lineTo(nx(0, i), ny(0)); ctx.stroke(); });
         const drawNode = (n, l, i) => {
       const x = nx(l, i), y = ny(l), here = mp.pos.l === l && mp.pos.i === i, isSel = sel.n === n, r = Math.min(17, rh * 0.42) + (n.type === 'boss' ? 5 : 0);
@@ -1419,7 +1423,7 @@ SCR.spoils = {
       box(30, 292, 540, 252, rc, 2);
       txt(`${RAR_N[r.rar].toUpperCase()}  -  ${r.slot.toUpperCase()} SLOT`, 46, 310, 14, rc, 'left', true); txt(r.n, 46, 334, r.n.length > 40 ? 16 : 20, rc, 'left', true);
       txt(`+${r.val} ${r.stat.toUpperCase()}${r.slot === 'body' ? ', resists ' + EL[r.el].n : r.slot === 'neck' ? ', bond +' + BOND_BY_RAR[r.rar] + '% on the Warden' : ''}   (${EL[r.el].n}-aligned)`, 46, 358, 15, C.dim, 'left');
-      ps.forEach((o, i) => { const x = 110 + i * 190, sel = i === s.ri, old = gearOf(o)[slotFor(r, o)]; hot(x - 80, 376, 160, 104, () => { if (s.ri === i) key('E'); else s.ri = i; }); box(x - 80, 376, 160, 104, sel ? C.hi : '#36505e', sel ? 3 : 2, sel ? 0.12 : 0); if (i === 0) drawHero(x - 48, 420, 46, G.t); else drawCreature(o, x - 48, 420, 46, G.t, { flip: true }); txt(i === 0 ? 'Warden' : o.name, x - 18, 394, 14, i === 0 ? C.txt : creColor(o), 'left', true); txt(`+${relicValFor(r, o)} ${r.stat}`, x - 18, 416, 17, C.good, 'left', true); if (relicValFor(r, o) > r.val) txt('resonates', x - 18, 436, 13, C.gold, 'left'); txt(old ? `swaps +${relicValFor(old, o)} ${old.stat}` : 'empty slot', x - 72, 466, 13, old ? C.bad : C.dim, 'left'); });
+      ps.forEach((o, i) => { const x = 110 + i * 190, sel = i === s.ri, old = gearOf(o)[slotFor(r, o)]; hot(x - 80, 376, 160, 104, () => { if (s.ri === i) key('E'); else s.ri = i; }); box(x - 80, 376, 160, 104, sel ? C.hi : '#4d7082', sel ? 3 : 2, sel ? 0.12 : 0); if (i === 0) drawHero(x - 48, 420, 46, G.t); else drawCreature(o, x - 48, 420, 46, G.t, { flip: true }); txt(i === 0 ? 'Warden' : o.name, x - 18, 394, 14, i === 0 ? C.txt : creColor(o), 'left', true); txt(`+${relicValFor(r, o)} ${r.stat}`, x - 18, 416, 17, C.good, 'left', true); if (relicValFor(r, o) > r.val) txt('resonates', x - 18, 436, 13, C.gold, 'left'); txt(old ? `swaps +${relicValFor(old, o)} ${old.stat}` : 'empty slot', x - 72, 466, 13, old ? C.bad : C.dim, 'left'); });
       txt(`Up: put it in the bag      Down: break it for ${10 + r.val} shards`, 300, 500, 15, C.dim, 'center'); hot(40, 488, 250, 26, () => key('U')); hot(310, 488, 250, 26, () => key('D'));
       txt('A swapped piece goes to the bag. Change gear any time from the team menu.', 300, 526, 13, C.dim, 'center');
       hint('Left/Right bearer    Pinch (Enter) equip');
@@ -1437,7 +1441,7 @@ SCR.event = {
     const e = G.ev; title(e.title, e.col); let y = 130; e.lines.forEach(l => { y = wrap(l, 50, y, 500, 21, C.txt, 31) + 14; });
     if (!e.opts) { hint('Pinch (Enter) continue'); return; }
     // A price never has to be paid: there is always the option to fight instead.
-    e.opts.forEach((o, i) => { const x = 60 + i * 250, s = i === e.ci; hot(x, y + 6, 230, 50, () => { if (e.ci === i) key('E'); else e.ci = i; }); box(x, y + 6, 230, 50, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.12 : 0); txt(o.t, x + 115, y + 31, 18, o.off ? '#4a6472' : s ? C.txt : C.dim, 'center', s); });
+    e.opts.forEach((o, i) => { const x = 60 + i * 250, s = i === e.ci; hot(x, y + 6, 230, 50, () => { if (e.ci === i) key('E'); else e.ci = i; }); box(x, y + 6, 230, 50, s ? C.hi : '#4d7082', s ? 3 : 2, s ? 0.12 : 0); txt(o.t, x + 115, y + 31, 18, o.off ? '#5d7d8d' : s ? C.txt : C.dim, 'center', s); });
     if (e.msg) txt(e.msg, 300, y + 80, 15, C.bad, 'center');
     hint('Left/Right choose    Pinch (Enter) confirm');
   },
@@ -1457,8 +1461,8 @@ SCR.event = {
 SCR.shop = {
   draw() {
     title('Pedlar of the Road', C.good); const sh = G.shop; G.ui.i = clamp(G.ui.i, 0, sh.length);
-    sh.forEach((it, i) => { const y = 84 + i * 56, s = i === G.ui.i, can = G.run.inv.shards >= it.p; hot(30, y - 22, 540, 48, pickRow(i)); box(30, y - 22, 540, 48, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.12 : 0); txt(it.n, 46, y + 2, it.n.length > 38 ? 15 : 18, it.gear ? RAR_C[it.gear.rar] : can ? C.txt : C.dim, 'left', s); txt(`${it.p}`, 556, y + 2, 18, can ? C.gold : C.bad, 'right', true); });
-    const ly = 84 + sh.length * 56, ls = G.ui.i === sh.length; hot(30, ly - 22, 540, 48, pickRow(sh.length)); box(30, ly - 22, 540, 48, ls ? C.hi : '#36505e', ls ? 3 : 2, ls ? 0.12 : 0); txt('Leave', 46, ly + 2, 18, C.txt, 'left', ls);
+    sh.forEach((it, i) => { const y = 84 + i * 56, s = i === G.ui.i, can = G.run.inv.shards >= it.p; hot(30, y - 22, 540, 48, pickRow(i)); box(30, y - 22, 540, 48, s ? C.hi : '#4d7082', s ? 3 : 2, s ? 0.12 : 0); txt(it.n, 46, y + 2, it.n.length > 38 ? 15 : 18, it.gear ? RAR_C[it.gear.rar] : can ? C.txt : C.dim, 'left', s); txt(`${it.p}`, 556, y + 2, 18, can ? C.gold : C.bad, 'right', true); });
+    const ly = 84 + sh.length * 56, ls = G.ui.i === sh.length; hot(30, ly - 22, 540, 48, pickRow(sh.length)); box(30, ly - 22, 540, 48, ls ? C.hi : '#4d7082', ls ? 3 : 2, ls ? 0.12 : 0); txt('Leave', 46, ly + 2, 18, C.txt, 'left', ls);
     if (G.ui.i < sh.length) wrap(sh[G.ui.i].d, 40, 488, 520, 16, C.dim, 21);
     if (G.ui.msg) txt(G.ui.msg, 300, 536, 16, C.good, 'center');
     invLine(560); hint('Up/Down choose    Pinch (Enter) buy');
@@ -1472,10 +1476,10 @@ SCR.party = {
     const first = clamp(G.ui.i - 5, 0, Math.max(0, ls.length - 7));
     ls.slice(first, first + 7).forEach((o, j) => {
       const i = first + j, y = 92 + j * 60, s = i === G.ui.i, hero = i === 0, act = i <= run.act.length, st = hero ? hstats(o) : cstats(o);
-      hot(20, y - 26, 560, 54, pickRow(i)); box(20, y - 26, 560, 54, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.1 : 0);
+      hot(20, y - 26, 560, 54, pickRow(i)); box(20, y - 26, 560, 54, s ? C.hi : '#4d7082', s ? 3 : 2, s ? 0.1 : 0);
       if (hero) drawHero(52, y - 2, 40, G.t); else drawCreature(o, 52, y - 2, 40, G.t, { flip: true });
       txt(hero ? 'Warden' : o.name, 86, y - 10, 17, hero ? C.txt : creColor(o), 'left', true); txt(`Lv ${o.lvl}`, 250, y - 12, 16, C.txt, 'left');
-      txt((hero ? 'Warden' : `${EL[o.el].n} / ${SP[o.sp].n}`), 86, y + 12, 14, C.dim, 'left'); gearOf(o).forEach((it, gi) => { ctx.fillStyle = it ? RAR_C[it.rar] : '#2b3f4a'; ctx.fillRect(250 + gi * 11, y + 8, 8, 8); });
+      txt((hero ? 'Warden' : `${EL[o.el].n} / ${SP[o.sp].n}`), 86, y + 12, 14, C.dim, 'left'); gearOf(o).forEach((it, gi) => { ctx.fillStyle = it ? RAR_C[it.rar] : '#3f5b69'; ctx.fillRect(250 + gi * 11, y + 8, 8, 8); });
       bar(310, y - 14, 130, 8, o.hp / st.hp, hpCol(o.hp / st.hp)); txt(`${Math.max(0, o.hp)}/${st.hp}`, 310, y + 10, 14, C.dim, 'left');
       txt(hero ? '' : act ? 'ACTIVE' : 'stable', 566, y - 10, 14, act ? C.good : C.dim, 'right', true); txt(`A${Math.round(st.atk)} D${Math.round(st.def)} S${Math.round(st.spd)}`, 566, y + 12, 14, C.dim, 'right');
     });
@@ -1565,10 +1569,10 @@ SCR.keeps = {
     const first = clamp(G.ui.i - 3, 0, Math.max(0, ls.length - 6));
     ls.slice(first, first + 6).forEach((id, j) => {
       const i = first + j, y = 124 + j * 58, s = i === G.ui.i, k = KEEPS[id], t = keepTier(id);
-      hot(20, y - 26, 560, 52, pickRow(i)); box(20, y - 26, 560, 52, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.1 : 0);
+      hot(20, y - 26, 560, 52, pickRow(i)); box(20, y - 26, 560, 52, s ? C.hi : '#4d7082', s ? 3 : 2, s ? 0.1 : 0);
       keepIcon(k, t, 54, y, 40); txt(k.n, 88, y - 9, 17, keepCol(k), 'left', s); txt(k.d.replace('{v}', keepVal(id, t)), 88, y + 12, 12.5, C.dim, 'left');
       txt(TIER_N[t - 1], 520, y - 9, 17, t === 3 ? C.gold : C.txt, 'right', true); txt(t < 3 ? `${KEEP_COST[t - 1]} coins` : 'MAX', 566, y + 12, 13, t < 3 && (G.meta.coin || 0) >= KEEP_COST[t - 1] ? C.good : C.dim, 'right');
-      for (let p = 0; p < 3; p++) { ctx.fillStyle = p < t ? C.gold : '#2b3f4a'; ctx.fillRect(532 + p * 12, y - 14, 9, 9); }
+      for (let p = 0; p < 3; p++) { ctx.fillStyle = p < t ? C.gold : '#3f5b69'; ctx.fillRect(532 + p * 12, y - 14, 9, 9); }
     });
     const id = ls[G.ui.i], k = KEEPS[id], t = keepTier(id);
     if (k) { [1, 2, 3].forEach((q, n) => { const x = 150 + n * 150; ctx.globalAlpha = q <= t ? 1 : 0.4; keepIcon(k, q, x - 34, 492, 34); ctx.globalAlpha = 1; txt(`${TIER_N[n]}: ${keepVal(id, q)}`, x - 12, 486, 15, q === t ? C.gold : q < t ? C.txt : C.dim, 'left', q === t); txt(n ? `${KEEP_COST[n - 1]} coins` : 'gifted', x - 12, 504, 12, C.dim, 'left'); }); }
@@ -1595,11 +1599,11 @@ SCR.gear = {
     if (!pk) {
       const n = this.rows(o); G.ui.i = clamp(G.ui.i, 0, n - 1);
       for (let i = 0; i < n; i++) {
-        const y = 196 + i * 58, s = i === G.ui.i, it = g[i]; hot(20, y - 25, 560, 50, pickRow(i)); box(20, y - 25, 560, 50, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.1 : 0);
+        const y = 196 + i * 58, s = i === G.ui.i, it = g[i]; hot(20, y - 25, 560, 50, pickRow(i)); box(20, y - 25, 560, 50, s ? C.hi : '#4d7082', s ? 3 : 2, s ? 0.1 : 0);
         if (i === 4) { txt('Abilities', 40, y, 18, C.txt, 'left', s); txt(`${o.eq.length} equipped of ${knownN(o)} known`, 566, y, 14, C.dim, 'right'); continue; }
-        gearIcon(GS[i], 46, y, it ? RAR_C[it.rar] : '#4a6472'); txt(GSN[i].toUpperCase(), 70, y - 11, 12, C.dim, 'left', true);
+        gearIcon(GS[i], 46, y, it ? RAR_C[it.rar] : '#5d7d8d'); txt(GSN[i].toUpperCase(), 70, y - 11, 12, C.dim, 'left', true);
         if (it) { txt(it.n, 70, y + 8, it.n.length > 38 ? 14 : 17, RAR_C[it.rar], 'left', s); txt(`+${relicValFor(it, o)} ${it.stat.toUpperCase()}`, 566, y - 9, 15, C.good, 'right', true); }
-        else { txt('empty', 70, y + 8, 16, '#4a6472', 'left'); txt(`${this.fits(o, i).length} in bag`, 566, y, 13, C.dim, 'right'); }
+        else { txt('empty', 70, y + 8, 16, '#5d7d8d', 'left'); txt(`${this.fits(o, i).length} in bag`, 566, y, 13, C.dim, 'right'); }
       }
       const it = G.ui.i < 4 ? g[G.ui.i] : null;
       txt(G.ui.msg || (it ? itemLine(it, o) : G.ui.i < 4 ? 'Pinch to choose a piece from the bag.' : 'Pinch to choose which abilities it brings to battle.'), 300, 500, 15, G.ui.msg ? C.bad : C.txt, 'center');
@@ -1610,7 +1614,7 @@ SCR.gear = {
       txt(`${GSN[pk.slot]} slot: ${cur ? 'wearing ' + cur.n + ' (+' + relicValFor(cur, o) + ' ' + cur.stat + ')' : 'empty'}`, 300, 170, 14, cur ? RAR_C[cur.rar] : C.dim, 'center');
       const first = clamp(pk.i - 4, 0, Math.max(0, n - 6));
       for (let j = 0; j < Math.min(6, n); j++) {
-        const i = first + j, y = 212 + j * 50, s = i === pk.i, it = ls[i]; hot(20, y - 22, 560, 44, () => { if (pk.i === i) key('E'); else pk.i = i; }); box(20, y - 22, 560, 44, s ? C.hi : '#36505e', s ? 3 : 2, s ? 0.1 : 0);
+        const i = first + j, y = 212 + j * 50, s = i === pk.i, it = ls[i]; hot(20, y - 22, 560, 44, () => { if (pk.i === i) key('E'); else pk.i = i; }); box(20, y - 22, 560, 44, s ? C.hi : '#4d7082', s ? 3 : 2, s ? 0.1 : 0);
         if (!it) { txt(cur ? 'Take it off (leave the slot empty)' : 'Leave it empty', 40, y, 16, C.dim, 'left', s); continue; }
         gearIcon(it.slot, 42, y, RAR_C[it.rar]); txt(it.n, 64, y, it.n.length > 38 ? 14 : 16, RAR_C[it.rar], 'left', s); txt(`+${relicValFor(it, o)} ${it.stat.toUpperCase()}`, 566, y, 15, C.good, 'right', true);
       }
@@ -1733,7 +1737,8 @@ function draw() {
   if (f >= 0) scn.band = freeBand(drawn);
   if (f >= 0 && f < 1) { ctx.globalAlpha = 1 - f; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; drawScene(SCENE_REST + (1 - SCENE_REST) * (1 - f), true); }
 }
-function key(k) { SCR[G.scr].key(k); dirty = true; }
+let armBack = null;
+function key(k) { SCR[G.scr].key(k); dirty = true; if (armBack) armBack(); }
 const KEYMAP = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', Enter: 'E', ' ': 'E', Escape: 'B', Backspace: 'B', w: 'U', s: 'D', a: 'L', d: 'R' };
 function boot(canvas) {
   ctx = canvas.getContext('2d'); loadArt();
@@ -1749,6 +1754,14 @@ function boot(canvas) {
     if (SCR[G.scr].tapAny) return key('E');
     const x = px / W, y = py / H; key(Math.abs(x - 0.5) < 0.17 && Math.abs(y - 0.5) < 0.17 ? 'E' : Math.abs(x - 0.5) > Math.abs(y - 0.5) ? (x < 0.5 ? 'L' : 'R') : (y < 0.5 ? 'U' : 'D'));
   });
+  /* On the glasses, Back walks browser history. One spare history entry lets Back act as the in-game back (close the
+     codex, leave a menu). If the current screen has nothing to go back to, the press is left to the system, so the
+     player can always reach the system overlay and leave. At most two entries exist; the platform allows five. */
+  if (typeof history !== 'undefined' && history.pushState && typeof window !== 'undefined') {
+    const BACKABLE = { party: 1, gear: 1, detail: 1, codex: 1, keeps: 1 }, sig = () => G.scr + '|' + (G.ui && G.ui.pk ? 1 : 0);
+    armBack = () => { try { if (BACKABLE[G.scr] && !(history.state && history.state.wb)) history.pushState({ wb: 1 }, ''); } catch (e) { /* history unavailable: Back simply leaves */ } };
+    window.addEventListener('popstate', () => { const a = sig(); key('B'); if (sig() === a) return; armBack(); });
+  }
   let last = performance.now(), acc = 0;
   const frame = now => { const dt = Math.min(100, now - last); last = now; acc += dt; update(dt); if (acc >= 33) { acc = 0; draw(); } requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
