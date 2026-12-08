@@ -1748,8 +1748,57 @@ function update(dt) {
     else if (b.phase === 'end') { b.timer -= dt; if (b.timer <= 0) finishBattle(); }
   }
 }
+/* First-launch safety notice. Shown once per device, before anything else. It cannot be accepted until it has been
+   scrolled to the end; acceptance is remembered under its own key, so restarting the game never clears it. */
+const SAFETY_KEY = 'wardbound_safety_v1', SAFE_TOP = 78, SAFE_BOT = 498, SAFE_STEP = 70;
+const SAFETY_TEXT = [
+  'Wardbound is shown on glasses you wear, in front of the real world. Please read this to the end before your first walk.',
+  'PLAY ONLY WHEN IT IS SAFE',
+  'Play while sitting or standing still in a safe place, and stay aware of what is around you.',
+  'Never play while driving, cycling, walking, crossing a road, using stairs or operating machinery.',
+  'STOP IF YOU FEEL UNWELL',
+  'Stop at once and take the glasses off if you feel dizzy, sick, lightheaded or disoriented, or if you get a headache, eye strain, blurred or double vision, twitching, loss of balance or any other discomfort.',
+  'Do not play again until every symptom has fully passed. If symptoms are severe or do not go away, see a doctor.',
+  'TAKE BREAKS',
+  'Rest for 10 to 15 minutes after every 30 minutes of play, even if you feel fine.',
+  'SEIZURE WARNING',
+  'This game has bright shapes on a dark background that flash and pulse. If you or anyone in your family has had seizures or epilepsy, talk to a doctor before playing.',
+  'CHILDREN',
+  'Follow the age rules for your glasses. Younger players should be supervised by an adult.',
+  'Full terms: vastiai.github.io/wardbound/terms.html',
+  'By accepting, you confirm that you have read this notice and will follow it.',
+];
+function safetyAccepted() { try { return localStorage.getItem(SAFETY_KEY) === '1'; } catch (e) { return false; } }
+function safetyLines() {
+  if (G.safety.lines) return G.safety.lines;
+  const out = []; let y = 0;
+  SAFETY_TEXT.forEach(p => {
+    const head = p === p.toUpperCase(), size = head ? 17 : 18; ctx.font = `${head ? '700 ' : ''}${size}px "Noto Sans", sans-serif`;
+    if (head) y += 10;
+    let line = ''; p.split(' ').forEach(w => { const t = line ? line + ' ' + w : w; if (line && ctx.measureText(t).width > 500) { out.push([line, y, head]); y += 26; line = w; } else line = t; });
+    out.push([line, y, head]); y += head ? 30 : 40;
+  });
+  G.safety.h = y; G.safety.max = Math.max(0, y - (SAFE_BOT - SAFE_TOP) + 10); return G.safety.lines = out;
+}
+function drawSafety() {
+  const sf = G.safety, lines = safetyLines(), end = sf.y >= sf.max;
+  txt('BEFORE YOU PLAY', W / 2, 34, 26, SEL, 'center', true); ctx.fillStyle = SEL; ctx.fillRect(40, 60, W - 80, 2);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, SAFE_TOP - 6, W, SAFE_BOT - SAFE_TOP + 12); ctx.clip();
+  lines.forEach(l => { const y = SAFE_TOP + 14 + l[1] - sf.y; if (y > SAFE_TOP - 30 && y < SAFE_BOT + 30) txt(l[0], 44, y, l[2] ? 17 : 18, l[2] ? SEL : C.txt, 'left', l[2]); });
+  ctx.restore();
+  if (sf.max > 0) { const th = SAFE_BOT - SAFE_TOP, bh = Math.max(40, th * th / sf.h); ctx.fillStyle = '#24323c'; ctx.fillRect(572, SAFE_TOP, 5, th); ctx.fillStyle = SEL; ctx.fillRect(572, SAFE_TOP + (th - bh) * (sf.y / sf.max), 5, bh); }
+  if (end) { box(150, 520, 300, 54, SEL, 3); txt('I UNDERSTAND', W / 2, 540, 20, '#fff', 'center', true); txt('Pinch to accept', W / 2, 562, 13, C.txt, 'center'); }
+  else { const p = REDUCED ? 0 : 3 * Math.sin(G.t / 260); txt(sf.nag ? 'Read to the end first: swipe down' : 'Swipe down to keep reading', W / 2, 536, 17, sf.nag ? SEL : C.txt, 'center', true); ctx.fillStyle = SEL; ctx.beginPath(); ctx.moveTo(W / 2 - 12, 556 + p); ctx.lineTo(W / 2 + 12, 556 + p); ctx.lineTo(W / 2, 570 + p); ctx.closePath(); ctx.fill(); }
+}
+function safetyKey(k) {
+  const sf = G.safety; safetyLines();
+  if (k === 'D') { sf.y = Math.min(sf.max, sf.y + SAFE_STEP); sf.nag = 0; }
+  else if (k === 'U') sf.y = Math.max(0, sf.y - SAFE_STEP);
+  else if (k === 'E') { if (sf.y >= sf.max) { try { localStorage.setItem(SAFETY_KEY, '1'); } catch (e) { /* storage unavailable: asked again next launch */ } G.safety = null; } else sf.nag = 1; }
+}
 function draw() {
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; hots = [];
+  if (G.safety) { ink = null; drawSafety(); return; }
   const f = sceneReveal(); // -1: no scene; 0: scene shown alone; 1: settled beside the text
   if (f >= 0 && scn.band) drawScene(SCENE_REST);   // fitted using what this screen drew last frame
   ink = []; SCR[G.scr].draw(); const drawn = ink; ink = null;
@@ -1757,11 +1806,12 @@ function draw() {
   if (f >= 0 && f < 1) { ctx.globalAlpha = 1 - f; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; drawScene(SCENE_REST + (1 - SCENE_REST) * (1 - f), true); }
 }
 let armBack = null;
-function key(k) { SCR[G.scr].key(k); dirty = true; if (armBack) armBack(); }
+function key(k) { if (G.safety) { safetyKey(k); dirty = true; return; } SCR[G.scr].key(k); dirty = true; if (armBack) armBack(); }
 const KEYMAP = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', Enter: 'E', ' ': 'E', Escape: 'B', Backspace: 'B', w: 'U', s: 'D', a: 'L', d: 'R' };
 function boot(canvas) {
   ctx = canvas.getContext('2d'); loadArt();
   if (!load()) { G.scr = 'title'; G.ui = { i: 0 }; }
+  if (!safetyAccepted()) G.safety = { y: 0 };
   // Switching apps, taking the glasses off or closing the page saves the exact position immediately.
   const flush = () => { if (G.run || G.meta.walks) save(); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
@@ -1769,6 +1819,7 @@ function boot(canvas) {
   document.addEventListener('keydown', e => { const k = KEYMAP[e.key]; if (!k) return; e.preventDefault(); key(k); });
   canvas.addEventListener('pointerdown', e => {
     const r = canvas.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W, py = (e.clientY - r.top) / r.height * H;
+    if (G.safety) return key(G.safety.y >= (G.safety.max || 1) ? 'E' : py < H * 0.3 ? 'U' : 'D');   // touch: tap scrolls, and accepts only at the end
     for (let i = hots.length - 1; i >= 0; i--) { const h = hots[i]; if (px >= h[0] && px <= h[0] + h[2] && py >= h[1] && py <= h[1] + h[3]) { h[4](); dirty = true; return; } }
     if (SCR[G.scr].tapAny) return key('E');
     const x = px / W, y = py / H; key(Math.abs(x - 0.5) < 0.17 && Math.abs(y - 0.5) < 0.17 ? 'E' : Math.abs(x - 0.5) > Math.abs(y - 0.5) ? (x < 0.5 ? 'L' : 'R') : (y < 0.5 ? 'U' : 'D'));
