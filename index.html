@@ -998,7 +998,19 @@ function wrap(s, x, y, maxw, size = 18, col = C.txt, lh, align = 'left') {
   if (line) { txt(line, x, y, size, col, align); y += lh; }
   return y;
 }
-function box(x, y, w, h, col, lw = 2, fillA = 0) { if (ink) ink.push([y, y + h]); ctx.lineWidth = lw; ctx.strokeStyle = col; if (fillA) { ctx.globalAlpha = fillA; ctx.fillStyle = col; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; } ctx.strokeRect(x + 0.5, y + 0.5, w, h); }
+const SEL = '#ffe24a';   // the selector: one colour used for nothing else, so the chosen item is never in doubt
+function box(x, y, w, h, col, lw = 2, fillA = 0) {
+  if (lw === 3) { // selected: yellow frame, pulsing fill, solid bar and pointer on the left edge
+    if (ink) ink.push([y, y + h]);
+    const p = REDUCED ? 0.5 : 0.5 + 0.5 * Math.sin(G.t / 260);
+    ctx.globalAlpha = 0.16 + 0.12 * p; ctx.fillStyle = SEL; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1;
+    ctx.lineWidth = 4; ctx.strokeStyle = SEL; ctx.strokeRect(x + 0.5, y + 0.5, w, h);
+    ctx.fillStyle = SEL; ctx.fillRect(x, y, 8, h);
+    ctx.beginPath(); ctx.moveTo(x - 14 - 3 * p, y + h / 2 - 9); ctx.lineTo(x - 3 - 3 * p, y + h / 2); ctx.lineTo(x - 14 - 3 * p, y + h / 2 + 9); ctx.closePath(); ctx.fill();
+    return;
+  }
+  if (ink) ink.push([y, y + h]); ctx.lineWidth = lw; ctx.strokeStyle = col; if (fillA) { ctx.globalAlpha = fillA; ctx.fillStyle = col; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; } ctx.strokeRect(x + 0.5, y + 0.5, w, h);
+}
 function bar(x, y, w, h, f, col) { ctx.fillStyle = '#20303a'; ctx.fillRect(x, y, w, h); ctx.fillStyle = col; ctx.fillRect(x, y, Math.max(0, w * clamp(f, 0, 1)), h); }
 function P(fn, fill, stroke, a = 0.3) { ctx.beginPath(); fn(); if (fill) { ctx.globalAlpha = a; ctx.fillStyle = fill; ctx.fill(); ctx.globalAlpha = 1; } if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); } }
 const ell = (x, y, rx, ry) => ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
@@ -1314,7 +1326,8 @@ SCR.map = {
       const x = nx(l, i), y = ny(l), here = mp.pos.l === l && mp.pos.i === i, isSel = sel.n === n, r = Math.min(17, rh * 0.42) + (n.type === 'boss' ? 5 : 0);
       const col = n.foes ? creColor(n.foes[0]) : NODE_COL[n.type], ni = nx_.findIndex(q => q.n === n);
       if (ni >= 0) hot(x - 24, y - 20, 48, 40, pickRow(ni));
-      ctx.lineWidth = isSel ? 4 : 2; P(() => ell(x, y, r, r), col, isSel ? C.hi : col, n.done ? 0.05 : here ? 0.3 : 0.14);
+      ctx.lineWidth = isSel ? 5 : 2; P(() => ell(x, y, r, r), col, isSel ? SEL : col, n.done ? 0.05 : here ? 0.3 : 0.14);
+      if (isSel) { const p = REDUCED ? 0.5 : 0.5 + 0.5 * Math.sin(G.t / 260); ctx.lineWidth = 2; ctx.globalAlpha = 0.9 - 0.5 * p; ctx.strokeStyle = SEL; ctx.beginPath(); ell(x, y, r + 5 + 4 * p, r + 5 + 4 * p); ctx.stroke(); ctx.globalAlpha = 1; }
       // A tiny picture of what waits there: the creature itself for a fight, an object for everything else.
       if (n.done && !here) { ctx.save(); ctx.globalAlpha = 0.35; nodeIcon(n, x, y, r, true); ctx.restore(); ctx.globalAlpha = 1; } else nodeIcon(n, x, y, r, false);
       if (n.foes && n.type !== 'event') { txt(String(foeLvl(n.foes[0])), x + r + 3, y + r - 3, 11, C.dim, 'left'); if (n.foes.length > 1) txt('x' + n.foes.length, x + r + 3, y - r + 4, 11, C.dim, 'left'); }
@@ -1349,7 +1362,7 @@ function nodeIcon(n, x, y, r, faded) {
 function padCell(x, y, w, h, key, a, col, state, sub) {
   const on = state === 'on';
   hot(x, y, w, h, () => tapKey(key[0]));
-  box(x, y, w, h, on ? col : '#2f4450', on ? 3 : 2, on ? 0.12 : 0);
+  box(x, y, w, h, on ? col : '#2f4450', on ? 2.5 : 2, on ? 0.12 : 0);   // an available move, not the selector
   if (!a) { txt('-', x + w / 2, y + h / 2, 18, '#2f4450', 'center'); return; }
   ctx.globalAlpha = on ? 1 : 0.4; drawIcon(a, x + 26, y + h / 2, 34, col); txt(a.n, x + 50, y + h / 2 - (sub ? 9 : 0), 16, on ? C.txt : C.dim, 'left', true); if (sub) txt(sub, x + 50, y + h / 2 + 11, 14, state === 'cd' ? C.gold : C.dim, 'left'); ctx.globalAlpha = 1;
   txt(key, x + w - 8, y + 11, 13, on ? col : '#4d6b7a', 'right', true);
@@ -1372,8 +1385,8 @@ SCR.battle = {
       let stx = ''; if (u.stun > 0) stx += ' stun'; if (u.dots.length) stx += ' burn'; if (u.fx.some(x => x.m > 1)) stx += ' buff'; if (u.fx.some(x => x.m < 1)) stx += ' weak';
       if (stx && !dead) txt(stx.trim(), p.x + bw / 2 + 6, by + 4, 13, C.gold, 'left');
       if (e && !dead) hot(p.x - 70, 10, 140, 190, () => { b.tgt = Math.max(0, foes.indexOf(u)); });
-      if (e && u === tg && b.phase !== 'end') { const yy = 186; P(() => { ctx.moveTo(p.x - 12, yy + 10); ctx.lineTo(p.x, yy); ctx.lineTo(p.x + 12, yy + 10); }, null, C.hi); if (foes.length > 1) txt('TARGET', p.x, yy + 20, 13, C.hi, 'center', true); }
-      if (b.phase === 'input' && b.cur === u) { ctx.fillStyle = C.hi; ctx.fillRect(p.x - 60, 386, 120, 3); }
+      if (e && u === tg && b.phase !== 'end') { const yy = 184; ctx.lineWidth = 4; P(() => { ctx.moveTo(p.x - 16, yy + 13); ctx.lineTo(p.x, yy); ctx.lineTo(p.x + 16, yy + 13); ctx.closePath(); }, SEL, SEL, 0.9); ctx.lineWidth = 2; if (foes.length > 1) txt('TARGET', p.x, yy + 26, 13, SEL, 'center', true); }
+      if (b.phase === 'input' && b.cur === u) { ctx.fillStyle = SEL; ctx.fillRect(p.x - 60, 385, 120, 5); }
     });
     txt(b.log, 300, 226, 18, C.txt, 'center');
     b.floats.forEach(f => { ctx.globalAlpha = clamp(f.t / 400, 0, 1); txt(f.txt, f.x, f.y - (900 - f.t) / 22, 20, f.col, 'center', true); ctx.globalAlpha = 1; });
@@ -1525,7 +1538,7 @@ SCR.detail = {
       else if (!G.ui.rel) { G.ui.rel = true; G.ui.msg = `Press Right again to release ${c.name} for good.`; }
       else { gearOf(c).forEach((it, gi) => { if (it) unequip(c, gi); }); run.stable.splice(si, 1); save(); G.ui = { i: 0, mi: G.ui.mi }; G.scr = 'party'; }
     } else if (k !== 'L' && k !== 'B') { G.ui.rel = false; G.ui.msg = ''; }
-    if (k === 'L' || k === 'B') { G.ui = { i: 4, c, pi: G.ui.pi, mi: G.ui.mi }; G.scr = 'gear'; }
+    if (k === 'L' || k === 'B') { G.ui = { i: 0, c, pi: G.ui.pi, mi: G.ui.mi }; G.scr = 'gear'; }
   }
 };
 const TIER_N = ['I', 'II', 'III'];
@@ -1590,9 +1603,10 @@ SCR.keeps = {
 /* Team menu, one member: the four gear slots (change or remove a piece) and, for a creature, its abilities. */
 SCR.gear = {
   rows(o) { return isHero(o) ? 4 : 5; },
+  off(o) { return isHero(o) ? 0 : 1; },   // a creature's first row is Abilities; its four gear slots follow
   fits(o, i) { return G.run.bag.filter(it => it.slot === GS[i]).sort((a, b) => itemScore(b, o) - itemScore(a, o)); },
   draw() {
-    const o = G.ui.c, hero = isHero(o), st = hero ? hstats(o) : cstats(o), g = gearOf(o), pk = G.ui.pk;
+    const o = G.ui.c, hero = isHero(o), st = hero ? hstats(o) : cstats(o), g = gearOf(o), pk = G.ui.pk, off = this.off(o);
     title(hero ? 'Warden' : o.name, hero ? C.hi : creColor(o));
     if (hero) drawHero(70, 112, 78, G.t); else drawCreature(o, 70, 112, 78, G.t, { flip: true });
     txt(`Lv ${o.lvl}    HP ${Math.max(0, o.hp)}/${st.hp}`, 140, 84, 17, C.txt, 'left'); txt(`ATK ${Math.round(st.atk)}   DEF ${Math.round(st.def)}   SPD ${Math.round(st.spd)}`, 140, 110, 17, C.txt, 'left');
@@ -1600,14 +1614,14 @@ SCR.gear = {
     if (!pk) {
       const n = this.rows(o); G.ui.i = clamp(G.ui.i, 0, n - 1);
       for (let i = 0; i < n; i++) {
-        const y = 196 + i * 58, s = i === G.ui.i, it = g[i]; hot(20, y - 25, 560, 50, pickRow(i)); box(20, y - 25, 560, 50, s ? C.hi : '#4d7082', s ? 3 : 2, s ? 0.1 : 0);
-        if (i === 4) { txt('Abilities', 40, y, 18, C.txt, 'left', s); txt(`${o.eq.length} equipped of ${knownN(o)} known`, 566, y, 14, C.dim, 'right'); continue; }
-        gearIcon(GS[i], 46, y, it ? RAR_C[it.rar] : '#5d7d8d'); txt(GSN[i].toUpperCase(), 70, y - 11, 12, C.dim, 'left', true);
+        const y = 196 + i * 58, s = i === G.ui.i, si = i - off, it = g[si]; hot(20, y - 25, 560, 50, pickRow(i)); box(20, y - 25, 560, 50, s ? C.hi : '#4d7082', s ? 3 : 2, s ? 0.1 : 0);
+        if (si < 0) { txt('Abilities', 40, y, 18, C.txt, 'left', s); txt(`${o.eq.length} equipped of ${knownN(o)} known`, 566, y, 14, C.dim, 'right'); continue; }
+        gearIcon(GS[si], 46, y, it ? RAR_C[it.rar] : '#5d7d8d'); txt(GSN[si].toUpperCase(), 70, y - 11, 12, C.dim, 'left', true);
         if (it) { txt(it.n, 70, y + 8, it.n.length > 38 ? 14 : 17, RAR_C[it.rar], 'left', s); txt(`+${relicValFor(it, o)} ${it.stat.toUpperCase()}`, 566, y - 9, 15, C.good, 'right', true); }
-        else { txt('empty', 70, y + 8, 16, '#5d7d8d', 'left'); txt(`${this.fits(o, i).length} in bag`, 566, y, 13, C.dim, 'right'); }
+        else { txt('empty', 70, y + 8, 16, '#5d7d8d', 'left'); txt(`${this.fits(o, si).length} in bag`, 566, y, 13, C.dim, 'right'); }
       }
-      const it = G.ui.i < 4 ? g[G.ui.i] : null;
-      txt(G.ui.msg || (it ? itemLine(it, o) : G.ui.i < 4 ? 'Pinch to choose a piece from the bag.' : 'Pinch to choose which abilities it brings to battle.'), 300, 500, 15, G.ui.msg ? C.bad : C.txt, 'center');
+      const cs = G.ui.i - off, it = cs >= 0 ? g[cs] : null;
+      txt(G.ui.msg || (it ? itemLine(it, o) : cs >= 0 ? 'Pinch to choose a piece from the bag.' : 'Pinch to choose which abilities it brings to battle.'), 300, 500, 15, G.ui.msg ? C.bad : C.txt, 'center');
       txt(`Bag: ${G.run.bag.length} spare piece${G.run.bag.length === 1 ? '' : 's'}`, 300, 530, 14, C.dim, 'center');
       hint('Up/Down   Pinch: change   Right: remove   Left: back');
     } else {
@@ -1636,8 +1650,9 @@ SCR.gear = {
     }
     const n = this.rows(o); G.ui.msg = '';
     if (k === 'U') G.ui.i = (G.ui.i + n - 1) % n; if (k === 'D') G.ui.i = (G.ui.i + 1) % n;
-    if (k === 'E') { if (G.ui.i === 4) { G.ui = { i: 0, c: o, pi: G.ui.pi, mi: G.ui.mi }; G.scr = 'detail'; } else G.ui.pk = { slot: G.ui.i, list: this.fits(o, G.ui.i), i: 0 }; }
-    if (k === 'R' && G.ui.i < 4) { if (g[G.ui.i]) { unequip(o, G.ui.i); save(); } else G.ui.msg = 'That slot is already empty.'; }
+    const si = G.ui.i - this.off(o);
+    if (k === 'E') { if (si < 0) { G.ui = { i: 0, c: o, pi: G.ui.pi, mi: G.ui.mi }; G.scr = 'detail'; } else G.ui.pk = { slot: si, list: this.fits(o, si), i: 0 }; }
+    if (k === 'R' && si >= 0) { if (g[si]) { unequip(o, si); save(); } else G.ui.msg = 'That slot is already empty.'; }
     if (k === 'L' || k === 'B') { G.ui = { i: G.ui.pi, mi: G.ui.mi }; G.scr = 'party'; }
   }
 };
