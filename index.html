@@ -479,6 +479,7 @@ const ELK = Object.keys(EL), SPK = Object.keys(SP), ARK = Object.keys(AR);
 AB.strike = { n: 'Strike', al: 'none', pow: 1, cd: 0, tg: 'e', d: 'The Warden\'s own blow. Unaligned: never strong, never weak.' };
 const SAVE_KEY = 'wardbound_v7';
 /* A bound Last Keeper is this much stronger than any other bound creature: a small edge, not a new tier. */
+const DUP_BASE = 10, DUP_PER_LVL = 4;   // binding a creature you already hold (same kind, element and spirit) pays shards instead of a copy
 const LAST_EDGE_HP = 0.07, LAST_EDGE_CHANCE = 0.85;   // a Last Keeper at 7% health or less is easy to bind
 const LAST_KEEPER_EDGE = 1.05;
 const SLOT_LVL = 3, STABLE_MAX = 40, MARK_BONUS = 0.03, MARK_MAX = 8, TRIALS = 10, MAX_MOVES = 4;
@@ -849,7 +850,7 @@ function nextTurn() {
 function tryBind(u) {
   const b = G.b, run = G.run, foes = b.units.filter(x => x.side === 'e' && alive(x)), t = foes[clamp(b.tgt, 0, foes.length - 1)];
   if (run.inv.sigils <= 0) { b.log = 'No Binding Sigils left.'; return false; }
-  if (run.act.length >= slots() && run.stable.length >= STABLE_MAX) { b.log = 'Your stable is full.'; return false; }
+  if (run.act.length >= slots() && run.stable.length >= STABLE_MAX && !run.act.concat(run.stable).some(x => !x.keeper && !t.ref.boss && x.ar === t.ref.ar && x.el === t.ref.el && x.sp === t.ref.sp)) { b.log = 'Your stable is full.'; return false; }
   if (t.ref.gloam) { b.log = 'The Gloam cannot be bound. It can only be remembered.'; return false; }
   if (t.ref.final && run.act.concat(run.stable).some(c => c.final && c.name === t.ref.name)) { b.log = `${t.ref.name} is already sworn to you.`; return false; }
   run.inv.sigils--; u.lunge = 320;
@@ -904,7 +905,9 @@ function finishBattle() {
   if (slots() > hadSlots) lines.push(['Your bond deepens: a second companion may walk with you.', C.hi]);
   run.act.forEach(c => { const kn = knownN(c); if (gainXp(c, xp)) { lines.push([`${c.name} reaches level ${c.lvl}!`, C.good]); if (knownN(c) > kn) lines.push([`${c.name} learns ${AB[c.learn[knownN(c) - 1]].n}. Equip it from the party menu.`, C.hi]); } });
   run.stable.forEach(c => gainXp(c, xp * 0.5));
-  run.caught = (run.caught || 0) + caught.length; caught.forEach(c => { if (c.boss) { c.keeper = 1; delete c.boss; if (c.final) { const bd = G.meta.bound = G.meta.bound || []; if (bd.indexOf(c.name) < 0) bd.push(c.name); lines.push([`${c.name} ${c.title} is sworn to you: ${bd.length} of ${FINALS.length} Last Keepers bound.`, C.gold]); } } c.elite = 0; c.pow = 1; c.hp = Math.max(1, Math.round(cstats(c).hp * 0.5)); c.xp = 0; if (run.act.length < slots()) { run.act.push(c); lines.push([`${c.name} joins your side.`, creColor(c)]); } else { run.stable.push(c); lines.push([`${c.name} waits in your stable.`, creColor(c)]); } });
+  run.caught = (run.caught || 0) + caught.length; caught.forEach(c => { if (c.boss) { c.keeper = 1; delete c.boss; if (c.final) { const bd = G.meta.bound = G.meta.bound || []; if (bd.indexOf(c.name) < 0) bd.push(c.name); lines.push([`${c.name} ${c.title} is sworn to you: ${bd.length} of ${FINALS.length} Last Keepers bound.`, C.gold]); } } const twin = !c.keeper && run.act.concat(run.stable).find(x => !x.keeper && !x.gloam && x.ar === c.ar && x.el === c.el && x.sp === c.sp);
+    if (twin) { const v = Math.round((DUP_BASE + DUP_PER_LVL * c.lvl) * (c.elite ? 2 : 1) * kp('shards')); run.inv.shards += v; lines.push([`${c.name} is kin to your ${twin.name}. It goes free and leaves ${v} shards.`, C.gold]); return; }
+    c.elite = 0; c.pow = 1; c.hp = Math.max(1, Math.round(cstats(c).hp * 0.5)); c.xp = 0; if (run.act.length < slots()) { run.act.push(c); lines.push([`${c.name} joins your side.`, creColor(c)]); } else { run.stable.push(c); lines.push([`${c.name} waits in your stable.`, creColor(c)]); } });
   let relic = null;
   if (killed.length) { const src = killed.find(c => c.boss) || killed.find(c => c.elite) || pick(killed); if (src.boss || src.elite || chance(0.45 + kv('drop') / 100)) relic = makeRelic(src); }
   G.sp = { title: b.node.type === 'boss' ? (caught.some(c => c.keeper) ? (caught.some(c => c.final) ? 'The Last Keeper Kneels' : 'The Keeper Kneels') : 'The Keeper Falls') : 'Victory', lines, relic, ri: 0 }; G.scr = 'spoils';
@@ -1782,7 +1785,7 @@ function boot(canvas) {
   const frame = now => { const dt = Math.min(100, now - last); last = now; acc += dt; update(dt); if (acc >= 33) { acc = 0; draw(); } requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
 }
-if (typeof module !== 'undefined') module.exports = { loadArt, KEEPS, kv, keepIcon, grantKeepsake, KEEP_COST, COIN_PER_TRIAL, genShop, gearOf, slotFor, itemScore, equip, unequip, makeRelic, GS, scnBand: () => scn.band, SCN, drawSceneRaw: (k, t, a) => { sA = a; ctx.save(); SCN[k](t); ctx.restore(); ctx.globalAlpha = 1; sA = 1; }, TRIALS, AB, EL, SP, FINALS, GLOAM, slots, save, load, genMap, enterNode, cstats, G, SCR, update, draw, key, boot, newRun, setCtx: c => { ctx = c; }, seed: s => { _s = s >>> 0; }, party, maxhp, nextNodes, known, alive };
+if (typeof module !== 'undefined') module.exports = { makeCreature, finishBattle, loadArt, KEEPS, kv, keepIcon, grantKeepsake, KEEP_COST, COIN_PER_TRIAL, genShop, gearOf, slotFor, itemScore, equip, unequip, makeRelic, GS, scnBand: () => scn.band, SCN, drawSceneRaw: (k, t, a) => { sA = a; ctx.save(); SCN[k](t); ctx.restore(); ctx.globalAlpha = 1; sA = 1; }, TRIALS, AB, EL, SP, FINALS, GLOAM, slots, save, load, genMap, enterNode, cstats, G, SCR, update, draw, key, boot, newRun, setCtx: c => { ctx = c; }, seed: s => { _s = s >>> 0; }, party, maxhp, nextNodes, known, alive };
 
 boot(document.getElementById('c'));
 document.getElementById('c').focus();
