@@ -1017,7 +1017,7 @@ function drawCreature(c, x, y, size, t, o = {}) {
   if (artImg.cre && (!c.ks || artImg[c.ks] || artImg.hero)) {
     const dd = AR[c.ar].d, kk = size / 100 * c.g.sc * (c.gloam ? 1.3 : c.boss ? 1.45 : c.keeper ? 1.12 : 1), c1 = o.flash ? '#ffffff' : creColor(c), c2 = o.flash ? '#ffffff' : secColor(c);
     const img = c.ks ? (artImg[c.ks] ? tinted(c.id + 'K' + c.el + (o.flash ? 'F' : ''), c.ks, c.ki, c1, c2) : tinted(c.id + 'K' + (o.flash ? 'F' : ''), 'hero', 1, c1, c2)) : tinted(c.id + (o.flash ? 'F' : ''), 'cre', ARK.indexOf(c.ar), c1, c2);
-    drawSprite(img, x, y, kk, Math.sin(t / 380 + c.g.sh) * (dd.float ? 6 : 2) * kk, c.ks ? !o.flip : !!o.flip !== !!AR[c.ar].fl, SP[c.sp].c); return;   // wild creatures face left, your own face right like the Warden
+    drawSprite(img, x, y, kk, Math.sin(t / 380 + c.g.sh) * (dd.float ? 6 : 2) * kk, !o.flip !== !!(!c.ks && AR[c.ar].fl), SP[c.sp].c); return;   // wild creatures face left; your own face right, like the Warden
   }
   const d = AR[c.ar].d, col = o.flash ? '#ffffff' : creColor(c), sec = o.flash ? '#ffffff' : secColor(c);
   const k = size / 100 * c.g.sc * (c.boss ? 1.2 : 1), ph = c.g.sh, bob = Math.sin(t / 380 + ph) * (d.float ? 6 : 2), by = d.float ? 0 : 8;
