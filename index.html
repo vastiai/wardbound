@@ -989,9 +989,10 @@ function rollEvent(sel) {
 /* ====================== rendering ====================== */
 let ctx = null;
 let ink = null; // while a screen draws, the vertical extent of everything it puts down
-function txt(s, x, y, size = 18, col = C.txt, align = 'left', bold = false) { if (ink) ink.push([y - size * 0.75, y + size * 0.75]); ctx.font = `${bold ? '700 ' : ''}${size}px "Noto Sans", sans-serif`; ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); }
+const MIN_FONT = 13;   // nothing on the glasses is drawn smaller than this
+function txt(s, x, y, size = 18, col = C.txt, align = 'left', bold = false) { size = Math.max(MIN_FONT, size); if (ink) ink.push([y - size * 0.75, y + size * 0.75]); ctx.font = `${bold ? '700 ' : ''}${size}px "Noto Sans", sans-serif`; ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); }
 function wrap(s, x, y, maxw, size = 18, col = C.txt, lh, align = 'left') {
-  lh = lh || Math.round(size * 1.35); ctx.font = `${size}px "Noto Sans", sans-serif`;
+  size = Math.max(MIN_FONT, size); lh = lh || Math.round(size * 1.35); ctx.font = `${size}px "Noto Sans", sans-serif`;
   const words = String(s).split(' '); let line = '';
   for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxw && line) { txt(line, x, y, size, col, align); y += lh; line = w; } else line = t; }
   if (line) { txt(line, x, y, size, col, align); y += lh; }
